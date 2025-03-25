@@ -16,6 +16,7 @@ export const initializeLocalStorage = (dispatch: AppDispatch, navigate: Navigate
       navigate('/accounts/overview');
     }
   } catch (error) {
+    console.error(error);
     localStorage.removeItem("user");
     navigate('/login');
   }
