@@ -1,31 +1,87 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import ReCAPTCHA from 'react-google-recaptcha';
 import './LoginPage.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { signInWithPopup } from 'firebase/auth';
-import { auth, googleProvider } from '../utils/firebaseConfig';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../redux/userSlice';
 import {
-  getUserByEmail,
   loginUser,
-  registerUser,
   resendVerificationEmail,
-  storeUserData,
+  handleGoogleSignIn,
 } from '../services/user.service';
 import Spinner from '../components/Spinner';
 import { FetchError } from '../utils/api';
+import { TokenResponse, useGoogleLogin } from '@react-oauth/google';
+import { UserResponse } from '../types/User';
 
 const LoginPage: React.FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const recaptcha = useRef<ReCAPTCHA | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [recaptchaToken, setRecaptchaToken] = useState<string>('');
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const { user } = await loginUser(email, password, recaptchaToken);
+      await handleAfterLogin(user);
+    } catch (error: unknown) {
+      handleLoginError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleClick = useGoogleLogin({
+    onSuccess: async (tokenResponse: TokenResponse) => {
+      try {
+        const { user } = await handleGoogleSignIn(tokenResponse, recaptchaToken, "signin");
+        await handleAfterLogin(user);
+      } catch (error: unknown) {
+        await handleLoginError(error);
+      }
+    },
+    onError: () => alert('Failed Google Sign In')
+  });
+
+  const handleAfterLogin = async (user: UserResponse) => {
+    dispatch(setUser(user));
+    navigate('/accounts/overview');
+  }
+
+  const handleLoginError = async (error: unknown) => {
+    if (error instanceof FetchError) {
+      if (error.status === 403) {
+        const errorMessage = JSON.parse(error.message) as { message: string; email: string }; // Type assertion
+        const shouldResend = window.confirm(
+          'Your email is not verified. Would you like us to resend the verification email?'
+        );
+        if (shouldResend) {
+          await handleResendVerification(errorMessage.email);
+        }
+        return;
+      }
+
+      // Handle other errors
+      switch (error.status) {
+        case 400:
+          alert(error.message);
+          break;
+        case 429:
+          alert('Too many login attempts. Please try again later.');
+          break;
+        default:
+          alert('An error occurred during login. Please try again.');
+      }
+    }
+  };
 
   const handleResendVerification = async (email: string) => {
     try {
@@ -43,107 +99,6 @@ const LoginPage: React.FC = () => {
       }
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setIsLoading(true);
-
-    const captchaValue = recaptcha.current?.getValue();
-    if (!captchaValue) {
-      alert('Please complete the CAPTCHA');
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      const userData = await loginUser(email, password);
-
-      dispatch(setUser(userData));
-
-      // Navigate based on the stored item or default to overview
-      const storedSelectedAccountsItem = localStorage.getItem(
-        'selectedAccountsItem'
-      );
-      if (storedSelectedAccountsItem) {
-        navigate(`/accounts/${storedSelectedAccountsItem}`);
-      } else {
-        navigate('/accounts/overview');
-      }
-    } catch (error: unknown) {
-      if (error instanceof FetchError) {
-        if (error.status === 403 && error.requires_verification) {
-          const shouldResend = window.confirm(
-            'Your email is not verified. Would you like us to resend the verification email?'
-          );
-          if (shouldResend) {
-            await handleResendVerification(email);
-          }
-          return;
-        }
-
-        // Handle other errors
-        switch (error.status) {
-          case 400:
-            alert('Invalid email or password');
-            break;
-          case 429:
-            alert('Too many login attempts. Please try again later.');
-            break;
-          default:
-            alert('An error occurred during login. Please try again.');
-        }
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    const captchaValue = recaptcha.current?.getValue();
-    if (!captchaValue) {
-      alert('Please complete the CAPTCHA');
-      return;
-    }
-
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const firebaseUser = result.user;
-      const fetchedUser = storeUserData(firebaseUser);
-
-      // Dispatch to state management
-      dispatch(setUser(fetchedUser));
-
-      if (firebaseUser.email) {
-        const user = await getUserByEmail(firebaseUser.email);
-        if (!user) {
-          await registerUser(firebaseUser);
-
-          alert(
-            'Registration successful! Please check your email to verify your account.'
-          );
-        } else {
-          if (!user.is_email_verified) {
-            navigate(`/verify-sent?email=${user.email}`);
-          } else {
-            const storedSelectedAccountsItem = localStorage.getItem(
-              'selectedAccountsItem'
-            );
-
-            if (storedSelectedAccountsItem) {
-              navigate(`/accounts/${storedSelectedAccountsItem}`);
-            } else {
-              navigate('/accounts/overview');
-            }
-          }
-        }
-      }
-    } catch (error) {
-      console.error('Error during Google Sign-Up:', error);
-      alert('Failed to sign up with Google. Please try again.');
-    } finally {
-      recaptcha.current?.reset();
     }
   };
 
@@ -222,7 +177,7 @@ const LoginPage: React.FC = () => {
               <button
                 type="button"
                 className="rounded-[7.11px] h-[35.08px] flex justify-center p-[9px] bg-white border border-[#BCBEC0]"
-                onClick={handleGoogleSignIn}
+                onClick={() => handleGoogleClick()}
               >
                 {' '}
                 <img src="/signup/Group 2212.svg" />
@@ -230,8 +185,8 @@ const LoginPage: React.FC = () => {
               {/* Google reCAPTCHA */}
               <div className="w-full">
                 <ReCAPTCHA
-                  ref={recaptcha}
-                  sitekey={importmeta.env.VITE_RECAPTCHA_SITE_KEY} // Use environment variable for site key
+                  sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                  onChange={token => setRecaptchaToken(token || "")}
                 />
               </div>
               <div className="w-full text-center">

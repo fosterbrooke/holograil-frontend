@@ -1,49 +1,21 @@
-import { GoogleCredentialResponse, TokenResponse } from "@react-oauth/google"; // For better typing
-import { User as FirebaseUser } from 'firebase/auth';
-import { User, UserRegister } from '../types/User';
+import { TokenResponse } from "@react-oauth/google"; // For better typing
+import { UserRegister } from '../types/User';
 import { fetchAPI, FetchError } from '../utils/api';
 
-export const storeUserData = (firebaseUser: FirebaseUser) => {
-  const user: User = {
-    id: firebaseUser.uid,
-    name: firebaseUser.displayName || 'admin',
-    email: firebaseUser.email || 'admin@gmail.com',
-    photoURL: firebaseUser.photoURL || '',
-  };
-  const fetchedUser = {
-    user: user,
-    accecss_token: '',
-  };
-
-  // Store user in local storage
-  localStorage.setItem('user', JSON.stringify(fetchedUser));
-
-  return fetchedUser;
-};
-
-export const loginUser = async (email: string, password: string) => {
-  const response = await fetchAPI('/users/signin', {
+export const loginUser = async (email: string, password: string, recaptchaToken: string) => {
+  return await fetchAPI('/users/signin', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       accept: 'application/json',
     },
     body: JSON.stringify({
-      email: email,
-      password: password,
+      user: {
+        email, password
+      },
+      recaptchaToken,
     }),
   });
-
-  const userData = {
-    user: {
-      email: response.user,
-    },
-    access_token: response.access_token,
-  };
-
-  localStorage.setItem('user', JSON.stringify(userData));
-
-  return userData;
 };
 
 export const resendVerificationEmail = async (email: string): Promise<void> => {
@@ -73,7 +45,7 @@ export const resendVerificationEmail = async (email: string): Promise<void> => {
 
 export const registerUser = async (user: UserRegister, recaptchaToken: string) => {
   try {
-    const response = await fetchAPI('/users/signup', {
+    return await fetchAPI('/users/signup', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -81,8 +53,6 @@ export const registerUser = async (user: UserRegister, recaptchaToken: string) =
       },
       body: JSON.stringify({ user, recaptchaToken }), // Empty body as per the sample
     });
-
-    return response;
   } catch (error: unknown) {
     if (error instanceof FetchError) {
       alert(error.message);
@@ -121,31 +91,20 @@ export const verifyEmail = async (token: string): Promise<void> => {
   });
 };
 
-export const handleGoogleSignIn = async (res: TokenResponse, recaptchaToken: string) => {
+export const handleGoogleSignIn = async (res: TokenResponse, recaptchaToken: string, mode: string) => {
   const idToken: string = res.access_token;
-  
-  // Sending JSON data, so stringify the body
-  try {
-    return await fetchAPI(`/users/google-signin`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        accept: 'application/json',
-      },
-      body: JSON.stringify({
-        id_token: idToken,
-        recaptchaToken
-      }),
-    });
 
-    // const userData = {
-    //   ...res
-    // }
-  
-    // localStorage.setItem('user', JSON.stringify(userData));
-  } catch (error: unknown) {
-    if (error instanceof FetchError) {
-      throw new Error(error.message);
-    }
-  }
+  // Sending JSON data, so stringify the body
+  return await fetchAPI(`/users/google-signin`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      accept: 'application/json'
+    },
+    body: JSON.stringify({
+      id_token: idToken,
+      recaptchaToken,
+      mode
+    }),
+  });
 }
