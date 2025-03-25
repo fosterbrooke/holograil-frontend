@@ -59,11 +59,12 @@ const LoginPage: React.FC = () => {
   const handleLoginError = async (error: unknown) => {
     if (error instanceof FetchError) {
       if (error.status === 403) {
+        const errorMessage = JSON.parse(error.message) as { message: string; email: string }; // Type assertion
         const shouldResend = window.confirm(
           'Your email is not verified. Would you like us to resend the verification email?'
         );
         if (shouldResend) {
-          await handleResendVerification(error.message.email);
+          await handleResendVerification(errorMessage.email);
         }
         return;
       }
@@ -71,7 +72,7 @@ const LoginPage: React.FC = () => {
       // Handle other errors
       switch (error.status) {
         case 400:
-          alert(error.message)
+          alert(error.message);
           break;
         case 429:
           alert('Too many login attempts. Please try again later.');
@@ -80,7 +81,7 @@ const LoginPage: React.FC = () => {
           alert('An error occurred during login. Please try again.');
       }
     }
-  }
+  };
 
   const handleResendVerification = async (email: string) => {
     try {
