@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import GetMoreSlide from './components/GetMoreSlide';
 import BenefitSlide from './components/BenefitSlide';
@@ -47,24 +47,30 @@ function App() {
 
 const AppWrapper: React.FC = () => {
   const dispatch = useDispatch();
-  const location = useLocation();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [loading, setLoading] = useState(true);
   const selectedAccountsItem = useSelector(
     (state: RootState) => state.user.selectedAccountsItem
   );
 
   useEffect(() => {
-    initializeLocalStorage(dispatch);
+    initializeLocalStorage(dispatch, navigate);
+  }, []);
+
+  useEffect(() => {
+    updateHeaderVisibility(pathname, dispatch);
     setLoading(false);
 
     // Handling popstate events (history back forward events capture)
     const handlePopState = () =>
-      updateHeaderVisibility(window.location.pathname, dispatch);
+      updateHeaderVisibility(pathname, dispatch);
     window.addEventListener('popstate', handlePopState);
+
     return () => {
       window.removeEventListener('popstate', handlePopState);
     };
-  }, [location.pathname, dispatch]);
+  }, [pathname]);
 
   if (loading) {
     return (

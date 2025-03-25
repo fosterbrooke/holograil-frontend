@@ -3,17 +3,16 @@ import ReCAPTCHA from 'react-google-recaptcha';
 import { useGoogleLogin, TokenResponse } from "@react-oauth/google";
 import './SignupPage.css';
 import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import {
-  getUserByEmail,
   registerUser,
-  storeUserData,
   handleGoogleSignIn,
 } from '../services/user.service';
-import { useDispatch } from 'react-redux';
-import { setUser } from '../redux/userSlice';
 import Spinner from '../components/Spinner';
 import { FetchError } from '../utils/api';
+import { setUser } from '../redux/userSlice';
+import { UserResponse } from '../types/User';
 
 const SignupPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -23,21 +22,21 @@ const SignupPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string>('');
 
-  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsLoading(true);
 
     try {
-      // Call signup endpoint
       const userToRegister = {
-        username, email, password, recaptchaToken
+        username, email, password
       };
 
-      await registerUser(userToRegister, recaptchaToken);
-      navigate(`/verify-sent?email=${email}`);
+      const { user } = await registerUser(userToRegister, recaptchaToken);
+      await handleAfterRegister(user);
+
     } catch (error: unknown) {
       if (error instanceof FetchError) {
         switch (error.status) {
@@ -62,50 +61,37 @@ const SignupPage: React.FC = () => {
     }
   };
 
-  // const handleGoogleSign = async () => {
-  //   try {
-  //     const result = await signInWithPopup(auth, googleProvider);
-  //     const firebaseUser = result.user;
-  //     const fetchedUser = storeUserData(firebaseUser);
-
-  //     // Dispatch to state management
-  //     dispatch(setUser(fetchedUser));
-
-  //     if (firebaseUser.email) {
-  //       const user = await getUserByEmail(firebaseUser.email);
-  //       if (!user) {
-  //         await registerUser(firebaseUser);
-  //         navigate(`/verify-sent?email=${firebaseUser.email}`);
-  //       } else {
-  //         if (!user.is_email_verified) {
-  //           navigate('/login');
-  //         } else {
-  //           const storedSelectedAccountsItem = localStorage.getItem(
-  //             'selectedAccountsItem'
-  //           );
-
-  //           if (storedSelectedAccountsItem) {
-  //             navigate(`/accounts/${storedSelectedAccountsItem}`);
-  //           } else {
-  //             navigate('/accounts/overview');
-  //           }
-  //         }
-  //       }
-  //     }
-  //   } catch (error) {
-  //     console.error('Error during Google Sign-Up:', error);
-  //     alert('Failed to sign up with Google. Please try again.');
-  //   }
-  // };
-
   const handleGoogleClick = useGoogleLogin({
-    onSuccess: async (tokenResponse: TokenResponse) => { 
-      const res = await handleGoogleSignIn(tokenResponse, recaptchaToken);
-      localStorage.setItem('user', JSON.stringify(res));
-      navigate(`/verify-sent?email=${res.user.email}`);
+    onSuccess: async (tokenResponse: TokenResponse) => {
+      try {
+        const { user } = await handleGoogleSignIn(tokenResponse, recaptchaToken, "signup");
+        await handleAfterRegister(user);
+      } catch (error: unknown) {
+        if (error instanceof FetchError) {
+          alert(error.message);
+          throw new Error(error.message);
+        }
+      }
     },
     onError: () => alert('Failed Google Sign Up')
-  })
+  });
+
+  const handleAfterRegister = async (user: UserResponse) => {
+    if (user.is_email_verified) {
+      const storedSelectedAccountsItem = localStorage.getItem(
+        'selectedAccountsItem'
+      );
+      dispatch(setUser(user));
+
+      if (storedSelectedAccountsItem) {
+        navigate(`/accounts/${storedSelectedAccountsItem}`);
+      } else {
+        navigate('/accounts/overview');
+      }
+    } else {
+      navigate(`/verify-sent?email=${user.email}`);
+    }
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center custom-radial-gradient">
