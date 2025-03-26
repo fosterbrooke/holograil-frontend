@@ -136,7 +136,7 @@ const NewPassword: React.FC = () => {
             {status === "fail" && (
               <div className="text-center text-white">
                 <h2 className="text-2xl font-bold text-red-600 mb-2">Verification Failed</h2>
-                <p>Sorry, we couldn't verify your link.</p>
+                <p>Sorry, we couldn&#39;t verify your link.</p>
                 <p className="text-sm text-gray-500 mt-2">
                   The link may have expired or is invalid.
                 </p>
