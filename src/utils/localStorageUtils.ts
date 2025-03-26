@@ -13,7 +13,6 @@ export const initializeLocalStorage = (dispatch: AppDispatch, navigate: Navigate
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       dispatch(setUser(JSON.parse(storedUser)));
-      navigate('/accounts/overview');
     }
   } catch (error) {
     console.error(error);
