@@ -16,7 +16,7 @@ export const updateHeaderVisibility = (
   currentPath: string,
   dispatch: AppDispatch
 ) => {
-  const noHeaderFooterRoutes = ['/login', '/signup', '/verify-sent', '/404'];
+  const noHeaderFooterRoutes = ['/login', '/signup', '/verify-sent', '/forgot-password', '/new-password', '/404'];
   const shouldHideHeaderFooter = noHeaderFooterRoutes.some((route) =>
     currentPath.startsWith(route)
   );

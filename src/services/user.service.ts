@@ -108,3 +108,30 @@ export const handleGoogleSignIn = async (res: TokenResponse, recaptchaToken: str
     }),
   });
 }
+
+export const sendResetPasswordLink = async (email: string): Promise<void> => {
+  await fetchAPI(`/users/forgot-password?email=${email}`, {
+    method: 'GET'
+  });
+};
+
+export const verifyPassResetToken = async (token: string): Promise<{ email: string }> => {
+  const response = await fetchAPI(`/users/verify-reset-password?token=${token}`, {
+    method: 'GET'
+  });
+
+  return response; // Ensure it returns the parsed response
+};
+
+export const sendNewPasswordRequest = async (email: string, old_pwd: string, new_pwd: string): Promise<void> => {
+  return await fetchAPI(`/users/reset-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      accept: 'application/json'
+    },
+    body: JSON.stringify({
+      email, old_pwd, new_pwd,
+    }),
+  });
+}

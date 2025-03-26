@@ -199,6 +199,14 @@ const LoginPage: React.FC = () => {
                 </span>
               </div>
             </div>
+            <div className="w-full text-center">
+                <span className="text-[12px] text-white">
+                  If you forgot password, click{' '}
+                  <Link to="/forgot-password" className="underline font-bold">
+                    here!
+                  </Link>{' '}
+                </span>
+              </div>
           </form>
         </div>
         <div className="text-[12px] text-white text-center my-[28px]">
