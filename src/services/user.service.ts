@@ -120,7 +120,7 @@ export const verifyPassResetToken = async (token: string): Promise<{ email: stri
     method: 'GET'
   });
 
-  return response; // Ensure it returns the parsed response
+  return response;
 };
 
 export const sendNewPasswordRequest = async (email: string, old_pwd: string, new_pwd: string): Promise<void> => {
