@@ -1,24 +1,27 @@
-import React, { FormEvent, useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import React, { FormEvent, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { sendNewPasswordRequest, verifyPassResetToken } from "../services/user.service";
 import Spinner from "../components/Spinner";
 import { FetchError } from "../utils/api";
 
 const NewPassword: React.FC = () => {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState<string>("");
   const [oldPassword, setOldPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
-  const [status, setStatus] = useState<string>("fail");
+  const [status, setStatus] = useState<'loading' | 'success' | 'fail'>('loading');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
+  const isReqSent = useRef<boolean>(false);
 
   useEffect(() => {
     const verify = async () => {
+      if (isReqSent.current) return
+      isReqSent.current = true
+
       if (token) {
         try {
           const { email } = await verifyPassResetToken(token);
@@ -31,7 +34,7 @@ const NewPassword: React.FC = () => {
       }
     };
     verify();
-  }, [token]);
+  }, []);
 
   const handleSetNewPassword = async (e: FormEvent) => {
     e.preventDefault();
@@ -46,11 +49,11 @@ const NewPassword: React.FC = () => {
 
     try {
       await sendNewPasswordRequest(email, oldPassword, newPassword);
-      setMessage("Password reset successful! You can now log in.");
+      alert("Password reset successful! You can now log in.");
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setTimeout(() => navigate("/login"), 1000);
+      navigate("/login");
     } catch (error: unknown) {
       if (error instanceof FetchError) {
         setMessage(error.message)
