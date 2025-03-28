@@ -1,5 +1,5 @@
 // AccountLayout.tsx
-import React, { useEffect } from 'react';
+import React from 'react';
 import Sidebar from '../components/accounts/Sidebar';
 import Toolbar from '../components/accounts/Toolbar';
 
@@ -17,18 +17,6 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
   children,
 }) => {
   // if (!isOpen) return null;
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   return (
     <div

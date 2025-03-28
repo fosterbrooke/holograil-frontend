@@ -38,7 +38,7 @@ function App() {
   return (
     <div className="App text-dark-gray">
       <GetMoreSlide />
-      <VideoPlayer videoUrl="https://www.youtube.com/embed/kS5mQJXCfPU" />
+      <VideoPlayer videoUrl="https://www.youtube.com/embed/dNpaV0UcxsM" />
       <BenefitSlide />
       <WhyChooseSlide />
       <PeopleSaySlide />
@@ -93,7 +93,7 @@ const AppWrapper: React.FC = () => {
           <Route path="/verify-sent" element={<CheckVerifyPage />} />
           <Route path="/verify-email/:token" element={<VerifyEmail />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/new-password" element={<NewPassword />} />
+          <Route path="/new-password/:token" element={<NewPassword />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route
             path="/accounts/*"
