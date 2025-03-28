@@ -1,8 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { User } from '../types/User';
+import { UserResponse } from '../types/User';
 
 interface UserState {
-  user: User | null;
+  user: UserResponse | null;
   token: string | null;
   loading: boolean; // Add loading state
   selectedItem: string | null;

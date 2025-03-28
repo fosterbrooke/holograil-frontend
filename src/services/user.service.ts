@@ -1,5 +1,5 @@
 import { TokenResponse } from "@react-oauth/google"; // For better typing
-import { UserRegister } from '../types/User';
+import { UserRegister, UserResponse } from '../types/User';
 import { fetchAPI, FetchError } from '../utils/api';
 
 export const loginUser = async (email: string, password: string, recaptchaToken: string) => {
@@ -133,5 +133,16 @@ export const sendNewPasswordRequest = async (email: string, old_pwd: string, new
     body: JSON.stringify({
       email, old_pwd, new_pwd,
     }),
+  });
+}
+
+export const sendProfileUpdateRequest = async (user_id: string, data): Promise<{ user: UserResponse }> => {
+  return await fetchAPI(`/users/${user_id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      accept: 'application/json'
+    },
+    body: JSON.stringify(data),
   });
 }
