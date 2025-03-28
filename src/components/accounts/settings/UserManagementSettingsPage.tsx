@@ -6,6 +6,8 @@ import RoundButton from '../../RoundButton';
 import CustomCheckbox from './CustomCheckbox';
 import CustomDropdown from './CustomDropdown';
 import { RootState } from '../../../redux/store';
+import { sendNewPasswordRequest, sendProfileUpdateRequest } from '../../../services/user.service';
+import { FetchError } from '../../../utils/api';
 
 // Sample timezones
 const timezones = [
@@ -28,16 +30,57 @@ const ProfileManagementSidebar: React.FC = () => {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isTimezoneOpen, setIsTimezoneOpen] = useState(false);
 
-  const [name, setName] = useState(user?.name.split(' ')[0]);
-  const [surname, setSurname] = useState(user?.name.split(' ')[1]);
-  const [email, setEmail] = useState(user?.email);
+  const [name, setName] = useState(user?.first_name || '');
+  const [surname, setSurname] = useState(user?.last_name || '');
+  const [email, setEmail] = useState(user?.email || '');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [receivePromotions, setReceivePromotions] = useState(false);
   const [receiveAnnouncements, setReceiveAnnouncements] = useState(false);
   const [timezone, setTimezone] = useState(timezones[0]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handlePasswordChange = () => {};
+  const handlePasswordChange = async () => {
+    try {
+      setIsLoading(true);
+      await sendNewPasswordRequest(email, currentPassword, newPassword);
+      alert("Password reset successful!");
+      setCurrentPassword("");
+      setNewPassword("");
+    } catch (error: unknown) {
+      if (error instanceof FetchError) {
+        alert(error.message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleProfileChange = async () => {
+    if (!email || !name || !user) {
+      alert('Input profile data correctly!');
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      
+      const updated_user = await sendProfileUpdateRequest(user._id, {
+        email,
+        first_name: name,
+        last_name: surname,
+      });
+
+      alert('Profile updated successfully');
+      localStorage.setItem("user", JSON.stringify(updated_user));
+    } catch (error: unknown) {
+      if (error instanceof FetchError) {
+        alert(error.message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="sm:mt-[38px] mt-[20px]">
@@ -55,6 +98,7 @@ const ProfileManagementSidebar: React.FC = () => {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Name"
+            required
           />
           <CustomInput
             type="text"
@@ -67,9 +111,14 @@ const ProfileManagementSidebar: React.FC = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email Address"
-            readonly
           />
         </div>
+        <RoundButton
+          text="Update"
+          className="rounded-[5px] mt-[26px]"
+          onClick={handleProfileChange}
+          loading={isLoading}
+        />
       </CollapsibleSection>
 
       {/* Password Section */}
@@ -97,6 +146,7 @@ const ProfileManagementSidebar: React.FC = () => {
           text="Update Password"
           className="rounded-[5px] mt-[26px]"
           onClick={handlePasswordChange}
+          loading={isLoading}
         />
       </CollapsibleSection>
 

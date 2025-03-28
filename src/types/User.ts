@@ -1,6 +1,7 @@
 export interface User {
   id: string;
-  name: string;
+  first_name: string;
+  last_name: string;
   email: string;
   photoURL: string;
 }
@@ -12,8 +13,9 @@ export interface UserRegister {
 }
 
 export interface UserResponse {
-  id: string;
-  username: string;
+  _id: string;
+  first_name: string;
+  last_name: string;
   email: string;
   password: string;
   avatar_url: string;
@@ -29,4 +31,10 @@ export interface UserResponse {
 export interface LoginResponse {
   user: UserResponse;
   access_token: string;
+}
+
+export interface UserNameEmailUpdate {
+  email: string;
+  first_name: string;
+  last_name: string;
 }

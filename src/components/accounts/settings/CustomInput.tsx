@@ -7,6 +7,7 @@ interface CustomInputProps {
   placeholder?: string;
   className?: string; // Optional className for additional styling
   readonly?: boolean;
+  required?: boolean;
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
@@ -16,6 +17,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   placeholder,
   className = '',
   readonly = false,
+  required = false,
 }) => {
   return (
     <input
@@ -25,6 +27,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
       placeholder={placeholder}
       className={`rounded-[5px] max-w-[338px] w-full bg-white text-black font-bold sm:text-[18px] text-[12px] py-[9px] pl-[17px] ${className}`} // Basic styling
       readOnly={readonly}
+      required={required}
     />
   );
 };
