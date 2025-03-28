@@ -5,6 +5,7 @@ import HeaderBar from '../components/HeaderBar';
 import Footer from '../components/Footer';
 import { useSelector } from 'react-redux';
 import { RootState } from '../redux/store';
+import { TermsModalProvider } from '../components/terms-and-conditions/TermsModalContext';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -18,9 +19,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   return (
     <div className="App text-dark-gray">
       <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID}>
-        {headerVisible && <HeaderBar />}
-        {children}
-        {headerVisible && <Footer />}
+        <TermsModalProvider>
+          {headerVisible && <HeaderBar />}
+          {children}
+          {headerVisible && <Footer />}
+        </TermsModalProvider>
       </GoogleOAuthProvider>
     </div>
   );

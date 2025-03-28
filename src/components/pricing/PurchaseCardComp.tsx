@@ -4,6 +4,8 @@ import { useSelector } from 'react-redux';
 import RoundButton from '../RoundButton';
 import { RootState } from '../../redux/store';
 import handlePurchase from '../../utils/stripe';
+import { useTermsModal } from '../terms-and-conditions/TermsModalContext';
+import TermsCheckModal from '../terms-and-conditions/TermsCheckModal';
 
 interface PurchaseCardCompProps {
   title: string;
@@ -26,9 +28,10 @@ const PurchaseCardComp: React.FC<PurchaseCardCompProps> = ({
 }) => {
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.user);
+  const { openTermsModal } = useTermsModal();
   const formattedNumber = price.toLocaleString();
 
-  const handleSignUp = async () => {
+  const handleConfirmTerm = async () => {
     if (user) {
       await handlePurchase('subscription', {
         email: user.email,
@@ -37,6 +40,10 @@ const PurchaseCardComp: React.FC<PurchaseCardCompProps> = ({
     } else {
       navigate('/signup');
     }
+  }
+
+  const handleSignUp = () => {
+    openTermsModal();
   };
 
   return (
@@ -107,6 +114,7 @@ const PurchaseCardComp: React.FC<PurchaseCardCompProps> = ({
           </span>
         </div>
       </div>
+      <TermsCheckModal onConfirm={handleConfirmTerm} />
     </div>
   );
 };

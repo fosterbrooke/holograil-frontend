@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { verifyEmail } from '../services/user.service';
 import Spinner from '../components/Spinner';
@@ -9,9 +9,13 @@ const VerifyEmail: React.FC = () => {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>(
     'loading'
   );
+  const isReqSent = useRef<boolean>(false);
 
   useEffect(() => {
     const verify = async () => {
+      if (isReqSent.current) return
+      isReqSent.current = true
+
       try {
         if (!token) throw new Error('No token provided');
 
