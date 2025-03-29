@@ -30,8 +30,8 @@ const ProfileManagementSidebar: React.FC = () => {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isTimezoneOpen, setIsTimezoneOpen] = useState(false);
 
-  const [name, setName] = useState(user?.first_name);
-  const [surname, setSurname] = useState(user?.last_name);
+  const [name, setName] = useState(user?.first_name || '');
+  const [surname, setSurname] = useState(user?.last_name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
