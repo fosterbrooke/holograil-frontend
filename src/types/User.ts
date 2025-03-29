@@ -32,3 +32,9 @@ export interface LoginResponse {
   user: UserResponse;
   access_token: string;
 }
+
+export interface UserNameEmailUpdate {
+  email: string;
+  first_name: string;
+  last_name: string;
+}
