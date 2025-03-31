@@ -29,6 +29,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import ForgotPassword from './pages/ForgotPassword';
 import NewPassword from './pages/NewPassword';
+import CheckoutSuccess from './pages/CheckoutSuccess';
 
 const stripePromise = loadStripe(
   'pk_test_51PyVRxJlIvt55eMlCZ4wz4ynhzzVKe9ggwGEhnDRlFU8lebqLnHvfMIvqZlDo8h4x650U3GgcuHHfcsCk0jxz4Cv006op5Ltks'
@@ -95,6 +96,7 @@ const AppWrapper: React.FC = () => {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/new-password/:token" element={<NewPassword />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/checkout/success" element={<CheckoutSuccess />} />
           <Route
             path="/accounts/*"
             element={
