@@ -33,7 +33,6 @@ const ProfileManagementSidebar: React.FC = () => {
   const [name, setName] = useState(user?.first_name || '');
   const [surname, setSurname] = useState(user?.last_name || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [receivePromotions, setReceivePromotions] = useState(false);
   const [receiveAnnouncements, setReceiveAnnouncements] = useState(false);
@@ -43,9 +42,8 @@ const ProfileManagementSidebar: React.FC = () => {
   const handlePasswordChange = async () => {
     try {
       setIsLoading(true);
-      await sendNewPasswordRequest(email, currentPassword, newPassword);
+      await sendNewPasswordRequest(email, newPassword);
       alert("Password reset successful!");
-      setCurrentPassword("");
       setNewPassword("");
     } catch (error: unknown) {
       if (error instanceof FetchError) {
@@ -129,12 +127,6 @@ const ProfileManagementSidebar: React.FC = () => {
         content={`Your email address is ${email}`}
       >
         <div className="flex flex-col space-y-[11px]">
-          <CustomInput
-            type="password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="Current Password"
-          />
           <CustomInput
             type="password"
             value={newPassword}

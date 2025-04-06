@@ -9,7 +9,6 @@ const NewPassword: React.FC = () => {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState<string>("");
-  const [oldPassword, setOldPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [status, setStatus] = useState<'loading' | 'success' | 'fail'>('loading');
@@ -48,9 +47,8 @@ const NewPassword: React.FC = () => {
     }
 
     try {
-      await sendNewPasswordRequest(email, oldPassword, newPassword);
+      await sendNewPasswordRequest(email, newPassword);
       alert("Password reset successful! You can now log in.");
-      setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
       navigate("/login");
@@ -88,18 +86,6 @@ const NewPassword: React.FC = () => {
                 )}
 
                 <div className="flex flex-col space-y-4">
-                  <div className="flex flex-col space-y-2">
-                    <label htmlFor="oldPassword" className="text-white">Old Password</label>
-                    <input
-                      type="password"
-                      id="oldPassword"
-                      value={oldPassword}
-                      onChange={(e) => setOldPassword(e.target.value)}
-                      required
-                      className="mt-2 w-full h-[32px] border border-[#BCBEC0] rounded-[5px] p-2 px-[16px]"
-                    />
-                  </div>
-
                   <div className="flex flex-col space-y-2">
                     <label htmlFor="newPassword" className="text-white">New Password</label>
                     <input

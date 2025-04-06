@@ -123,7 +123,7 @@ export const verifyPassResetToken = async (token: string): Promise<{ email: stri
   return response;
 };
 
-export const sendNewPasswordRequest = async (email: string, old_pwd: string, new_pwd: string): Promise<void> => {
+export const sendNewPasswordRequest = async (email: string, new_pwd: string): Promise<void> => {
   return await fetchAPI(`/users/reset-password`, {
     method: 'POST',
     headers: {
@@ -131,7 +131,7 @@ export const sendNewPasswordRequest = async (email: string, old_pwd: string, new
       accept: 'application/json'
     },
     body: JSON.stringify({
-      email, old_pwd, new_pwd,
+      email, new_pwd,
     }),
   });
 }
