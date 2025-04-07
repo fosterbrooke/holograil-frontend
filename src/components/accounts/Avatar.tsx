@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { User } from '../../types/User';
@@ -12,15 +12,14 @@ interface AvatarProps {
 
 const Avatar: React.FC<AvatarProps> = ({ className = '' }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const user = useSelector(
-    (state: RootState) => state.user.user
-  ) as User | null;
+  const user = useSelector((state: RootState) => state.user.user) as User | null;
   const photoURL = user?.photoURL || '';
 
   const tooglePopup = () => {
-    setIsVisible(!isVisible);
+    setIsVisible((prev) => !prev);
   };
 
   const handleSignOut = () => {
@@ -31,13 +30,9 @@ const Avatar: React.FC<AvatarProps> = ({ className = '' }) => {
   };
 
   const handleSettingsClick = () => {
-    // Retrieve selected item from local storage
-    const storedSelectedAccountsItem = localStorage.getItem(
-      'selectedAccountsItem'
-    );
-
-    // Navigate based on the stored item or default to overview
+    const storedSelectedAccountsItem = localStorage.getItem('selectedAccountsItem');
     dispatch(hideHeader());
+    tooglePopup();
     if (storedSelectedAccountsItem) {
       navigate(`/accounts/${storedSelectedAccountsItem}`);
     } else {
@@ -45,8 +40,20 @@ const Avatar: React.FC<AvatarProps> = ({ className = '' }) => {
     }
   };
 
+  // Close popup when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsVisible(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
-    <div className={`flex flex-shrink-0 items-center ${className} relative`}>
+    <div className={`flex flex-shrink-0 items-center ${className} relative`} ref={menuRef}>
       {photoURL ? (
         <img
           src={photoURL}
@@ -68,17 +75,23 @@ const Avatar: React.FC<AvatarProps> = ({ className = '' }) => {
         onClick={tooglePopup}
       />
       <div
-        className={`rounded-[10px] h-[68px] shadow-custom-testimonial absolute right-0 top-[52px] hover:cursor-pointer bg-white duration-200 ease-in ${isVisible ? 'w-[136px]' : 'opacity-0 w-0'}`}
+        className={`rounded-[10px] h-[68px] shadow-custom-testimonial absolute right-0 top-[52px] hover:cursor-pointer bg-white duration-200 ease-in ${
+          isVisible ? 'w-[136px] opacity-100' : 'w-0 opacity-0 pointer-events-none'
+        }`}
       >
         <div
-          className={`flex w-full space-x-[10px] pl-[10px] pt-[10px] pb-[7px] hover:bg-custom-white rounded-t-[10px] ${isVisible ? '' : 'hidden'}`}
+          className={`flex w-full space-x-[10px] pl-[10px] pt-[10px] pb-[7px] hover:bg-custom-white rounded-t-[10px] ${
+            isVisible ? '' : 'hidden'
+          }`}
           onClick={handleSettingsClick}
         >
           <img src="/accounts/settings_icon.svg" />
           <div className="text-[12px] text-black">Settings</div>
         </div>
         <div
-          className={`flex space-x-[10px] pl-[10px] pt-[7px] pb-[8px] w-full hover:bg-custom-white rounded-b-[10px] ${isVisible ? '' : 'hidden'}`}
+          className={`flex space-x-[10px] pl-[10px] pt-[7px] pb-[8px] w-full hover:bg-custom-white rounded-b-[10px] ${
+            isVisible ? '' : 'hidden'
+          }`}
           onClick={handleSignOut}
         >
           <img src="/accounts/logout_icon.svg" />
