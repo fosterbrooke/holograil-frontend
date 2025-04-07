@@ -2,9 +2,6 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { RootState } from '../../../redux/store';
-import handlePurchase from '../../../utils/stripe';
-import TermsCheckModal from '../../terms-and-conditions/TermsCheckModal';
-import { useTermsModal } from '../../terms-and-conditions/TermsModalContext';
 import { addCartItem } from '../../../redux/cartSlice';
 
 interface PurchasePlansCompProps {

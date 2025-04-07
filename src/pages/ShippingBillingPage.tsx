@@ -10,6 +10,8 @@ import { removeItem } from '../redux/cartSlice';
 import { CartItem } from '../types/Cart';
 import { RootState } from '../redux/store';
 import handlePurchase from '../utils/stripe';
+import { useTermsModal } from '../components/terms-and-conditions/TermsModalContext';
+import TermsCheckModal from '../components/terms-and-conditions/TermsCheckModal';
 
 interface BillingInfoItemProps {
   label: string;
@@ -70,6 +72,7 @@ const ShippingBillingPage: React.FC = () => {
   const [country, setCountry] = useState<string>('');
 
   const [isCardComplete, setIsCardComplete] = useState(false);
+  const { openTermsModal } = useTermsModal();
 
   const handleRemove = (id: number) => {
     dispatch(removeItem(id));
@@ -95,66 +98,71 @@ const ShippingBillingPage: React.FC = () => {
     setIsCardComplete(event.complete); // Check if card details are fully entered
   };
 
+  const handleConfirmTerm = async () => {
+    if (user) {
+      if (!stripe || !elements) {
+        alert('Stripe is not initialized.');
+        return;
+      }
+
+      // Use the CardElement to tokenize card details
+      const cardElement = elements.getElement(CardElement);
+
+      if (!cardElement) {
+        alert('CardElement not found.');
+        // setIsProcessing(false);
+        return;
+      }
+
+      try {
+        const { error, paymentMethod } = await stripe.createPaymentMethod({
+          type: 'card',
+          card: cardElement,
+          billing_details: {
+            name,
+            email,
+            address: {
+              line1: address,
+              city,
+              state,
+              postal_code: zip,
+              country,
+            },
+          },
+        });
+
+        if (error) {
+          console.error('Payment method creation error:', error);
+          alert(error.message);
+          return;
+        }
+
+        console.log('Payment method created successfully:', paymentMethod);
+
+        await handlePurchase('one-payment', {
+          payment_method_id: paymentMethod.id,
+          email: user.email,
+          amount: totalPrice * 100, // Amount in cents
+        });
+      } catch (err) {
+        console.error('Error processing payment:', err);
+        alert('An error occurred. Please try again.');
+      }
+    } else {
+      navigate('/signin');
+    }
+  }
+
   const handleCheckout = async (
     e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>
   ) => {
     e.preventDefault();
 
-    if (user) {
-      if (!validateForm()) {
-        alert('Complete the form');
-      } else {
-        if (!stripe || !elements) {
-          alert('Stripe is not initialized.');
-          return;
-        }
-
-        // Use the CardElement to tokenize card details
-        const cardElement = elements.getElement(CardElement);
-
-        if (!cardElement) {
-          alert('CardElement not found.');
-          // setIsProcessing(false);
-          return;
-        }
-
-        try {
-          const { error, paymentMethod } = await stripe.createPaymentMethod({
-            type: 'card',
-            card: cardElement,
-            billing_details: {
-              name,
-              email,
-              address: {
-                line1: address,
-                city,
-                state,
-                postal_code: zip,
-                country,
-              },
-            },
-          });
-
-          if (error) {
-            console.error('Payment method creation error:', error);
-            alert(error.message);
-            return;
-          }
-
-          console.log('Payment method created successfully:', paymentMethod);
-
-          await handlePurchase('one-payment', {
-            payment_method_id: paymentMethod.id,
-            email: user.email,
-            amount: totalPrice * 100, // Amount in cents
-          });
-        } catch (err) {
-          console.error('Error processing payment:', err);
-          alert('An error occurred. Please try again.');
-        }
-      }
-    } else {
-      navigate('/signin');
+    if (!validateForm()) {
+      alert('Complete the form');
+    }
+    else {
+      openTermsModal();
     }
   };
 
@@ -393,6 +401,7 @@ const ShippingBillingPage: React.FC = () => {
           </div>
         </div>
       </div>
+      <TermsCheckModal onConfirm={handleConfirmTerm} />
     </div>
   );
 };

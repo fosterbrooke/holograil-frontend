@@ -1,6 +1,5 @@
 import React from 'react';
 import PurchaseCardComp from './pricing/PurchaseCardComp';
-import { pricingPlans } from '../utils/stripe';
 
 const ChoosePlanSlide: React.FC = () => {
   const subscriptions = [
