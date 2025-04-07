@@ -40,6 +40,38 @@ const products: Product[] = [
     price: 220,
     icon: '',
   },
+  {
+    id: 10,
+    name: 'Daily License',
+    description:
+      'Daily License',
+    price: 40,
+    icon: '',
+  },
+  {
+    id: 11,
+    name: 'Monthly License',
+    description:
+      'Monthly License',
+    price: 150,
+    icon: '',
+  },
+  {
+    id: 12,
+    name: 'Yearly License',
+    description:
+      'Yearly License',
+    price: 1500,
+    icon: '',
+  },
+  {
+    id: 13,
+    name: 'One-Time License',
+    description:
+      'One-Time License',
+    price: 990,
+    icon: '',
+  },
 ];
 
 const cartSlice = createSlice({
@@ -127,6 +159,10 @@ const cartSlice = createSlice({
     },
   },
 });
+
+export const getCartItemsCount = (state: { cart: CartState }) => {
+  return state.cart.items.reduce((total, item) => total + item.quantity, 0);
+};
 
 export const {
   addCartItem,
