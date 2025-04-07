@@ -13,23 +13,24 @@ export interface UserRegister {
 }
 
 export interface UserResponse {
-  _id: string;
+  id: string;
   first_name: string;
   last_name: string;
   email: string;
   password: string;
   avatar_url: string;
-  google_id: string;
-  auth_provider: string;
   is_email_verified: boolean;
-  email_verification_token: string;
-  email_verification_expires: Date;
-  created_at: Date;
-  updated_at: Date;
 }
 
 export interface LoginResponse {
-  user: UserResponse;
+  user: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    is_email_verified: boolean;
+    avatar_url: string;
+  };
   access_token: string;
 }
 

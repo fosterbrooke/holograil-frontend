@@ -63,7 +63,7 @@ const ProfileManagementSidebar: React.FC = () => {
     try {
       setIsLoading(true);
       
-      const updated_user = await sendProfileUpdateRequest(user._id, {
+      const updated_user = await sendProfileUpdateRequest(user.id, {
         email,
         first_name: name,
         last_name: surname,
