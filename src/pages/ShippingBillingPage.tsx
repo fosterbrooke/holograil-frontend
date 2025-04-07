@@ -188,7 +188,7 @@ const ShippingBillingPage: React.FC = () => {
       <div className="sm:bg-custom-white bg-white max-w-[1440px] w-full flex items-center flex-col">
         <img
           src="/big_logo.png"
-          className="hidden lg:flex mt-[137px] mb-[117px] w-[348px] h-[60px]"
+          className="hidden lg:flex my-16 w-[348px] h-[60px]"
         />
         <div className="w-full flex sm:space-x-[48px] lg:flex-row flex-col flex-col-reverse px-[8%] mb-12">
           <div className="w-full lg:w-[70%] rounded-[10px] lg:px-0">
