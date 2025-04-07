@@ -5,7 +5,7 @@ import { pricingPlans } from '../../utils/stripe';
 const AccountPlans: React.FC = () => {
   const subscriptions = [
     {
-      id: pricingPlans['day'],
+      id: 0,
       title: 'Daily License',
       price: 40,
       period: 'Daily',
@@ -13,7 +13,7 @@ const AccountPlans: React.FC = () => {
       options: [],
     },
     {
-      id: pricingPlans['month'],
+      id: 1,
       title: 'Monthly License',
       price: 150,
       period: 'Monthly',
@@ -21,7 +21,7 @@ const AccountPlans: React.FC = () => {
       options: [],
     },
     {
-      id: pricingPlans['year'],
+      id: 2,
       title: 'Yearly License',
       price: 1500,
       period: 'Yearly',
@@ -29,7 +29,7 @@ const AccountPlans: React.FC = () => {
       options: [],
     },
     {
-      id: pricingPlans['onetime'],
+      id: 3,
       title: 'One Time Setup',
       price: 990,
       period: 'one time setup',
@@ -51,7 +51,7 @@ const AccountPlans: React.FC = () => {
       {subscriptions.map((item, index) => (
         <PurchasePlansComp
           key={index}
-          planId={item.id}
+          productId={10 + item.id}
           title={item.title}
           content={item.content}
           period={item.period}

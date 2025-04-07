@@ -1,10 +1,11 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { RootState } from '../../../redux/store';
 import handlePurchase from '../../../utils/stripe';
 import TermsCheckModal from '../../terms-and-conditions/TermsCheckModal';
 import { useTermsModal } from '../../terms-and-conditions/TermsModalContext';
+import { addCartItem } from '../../../redux/cartSlice';
 
 interface PurchasePlansCompProps {
   title: string;
@@ -13,7 +14,7 @@ interface PurchasePlansCompProps {
   content?: string;
   options?: string[];
   className?: string;
-  planId: string;
+  productId: number;
 }
 
 const PurchasePlansComp: React.FC<PurchasePlansCompProps> = ({
@@ -23,27 +24,26 @@ const PurchasePlansComp: React.FC<PurchasePlansCompProps> = ({
   content = '',
   options = [],
   className = '',
-  planId,
+  productId,
 }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.user);
-  const { openTermsModal } = useTermsModal();
   const formattedNumber = price.toLocaleString();
 
-  const handleConfirmTerm = async () => {
+  const handlePurchaseCardClick = async () => {
     if (user) {
-      await handlePurchase('subscription', {
-        email: user.email,
-        plan_id: planId,
-      });
+      dispatch(
+        addCartItem({
+          product_id: productId,
+          quantity: 1,
+        })
+      );
+      alert('The product was added to the cart');
     } else {
       navigate('/signup');
     }
   }
-
-  const handlePurchaseCardClick = async () => {
-    openTermsModal();
-  };
 
   return (
     <div className='relative'>
@@ -67,7 +67,6 @@ const PurchasePlansComp: React.FC<PurchasePlansCompProps> = ({
           ${formattedNumber}
         </div>
       </div>
-      <TermsCheckModal onConfirm={handleConfirmTerm} />
     </div>
   );
 };
