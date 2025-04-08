@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import RoundButton from '../RoundButton';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
-import handlePurchase from '../../utils/stripe';
+import { addCartItem } from '../../redux/cartSlice';
 
 interface PurchaseCardDetailCompProps {
   title: string;
@@ -15,7 +15,7 @@ interface PurchaseCardDetailCompProps {
   className?: string;
   isFocus?: boolean;
   subTitle?: string;
-  planId: string;
+  planId: number;
 }
 
 const PurchaseCardDetailComp: React.FC<PurchaseCardDetailCompProps> = ({
@@ -29,16 +29,17 @@ const PurchaseCardDetailComp: React.FC<PurchaseCardDetailCompProps> = ({
   subTitle = '',
   planId,
 }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.user);
   const formattedNumber = price.toLocaleString();
 
   const handleSignUp = async () => {
     if (user) {
-      await handlePurchase('subscription', {
-        email: user.email,
-        plan_id: planId,
-      });
+      dispatch(addCartItem({
+        product_id: planId,
+        quantity: 1
+      }))
     } else {
       navigate('/signup');
     }
