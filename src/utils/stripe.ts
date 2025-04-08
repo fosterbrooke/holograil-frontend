@@ -1,17 +1,21 @@
 import { fetchAPI } from './api';
 
 export const pricingPlans = {
-  onetime: 'price_1PycsEJlIvt55eMlzHaHkd9a',
-  year: 'price_1PycseJlIvt55eMlDRFmQDfR',
-  month: 'price_1Pyct6JlIvt55eMlTbd4SHN9',
-  day: 'price_1PyctZJlIvt55eMlorJURoTl',
+  onetime: 'price_1RBUZAJlIvt55eMlDhGBvT0b',
+  year: 'price_1RBUYUJlIvt55eMltdp8wytu',
+  month: 'price_1RBUXiJlIvt55eMlGGSZvrCu',
+  day: 'price_1RBUXKJlIvt55eMlkkWohwFW',
 };
+
+interface LicensePurchaseItem {
+  price_id: string;
+  quantity: number;
+}
 
 interface PurchaseRequestBody {
   email: string;
-  plan_id?: string;
-  amount?: number;
   payment_method_id?: string;
+  products: LicensePurchaseItem[];
 }
 
 async function handlePurchase(mode: string, data: PurchaseRequestBody) {

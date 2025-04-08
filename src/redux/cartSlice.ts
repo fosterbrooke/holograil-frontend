@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { CartItem, Product } from '../types/Cart';
+import { pricingPlans } from '../utils/stripe';
 
 interface CartState {
   items: CartItem[];
@@ -23,6 +24,7 @@ const products: Product[] = [
     description:
       'Perforated paper helps you easily align and attach the lenticular sheets for a seamless finish. Ideal for creating perfect, clean prints, this is an essential accessory in delivering high-quality photo booth prints.',
     price: 220,
+    stripe_price_id: 'price_1RBEr2JlIvt55eMl2UFatvFO',
   },
   {
     id: 2,
@@ -31,6 +33,7 @@ const products: Product[] = [
     description:
       'The adhesion roller is designed to eliminate air bubbles while securing lenticular sheets to the base paper. With an ergonomic handle and smooth application, this tool ensures a flawless, professional finish every time.',
     price: 300,
+    stripe_price_id: 'price_1RBErdJlIvt55eMlFwU6DANU',
   },
   {
     id: 3,
@@ -39,6 +42,7 @@ const products: Product[] = [
       'Create durable, perfectly sized tags for all your travels with our precision Luggage Tag Cutter. This tool quickly and efficiently cuts your lenticular prints into luggage tags that will elevate your product line, ensuring clean, professional edges every time.',
     price: 220,
     icon: '',
+    stripe_price_id: 'price_1RBErwJlIvt55eMlrYhUrcdi',
   },
   {
     id: 10,
@@ -47,6 +51,7 @@ const products: Product[] = [
       'Daily License',
     price: 40,
     icon: '',
+    stripe_price_id: pricingPlans['day'],
   },
   {
     id: 11,
@@ -55,6 +60,7 @@ const products: Product[] = [
       'Monthly License',
     price: 150,
     icon: '',
+    stripe_price_id: pricingPlans['month'],
   },
   {
     id: 12,
@@ -63,6 +69,7 @@ const products: Product[] = [
       'Yearly License',
     price: 1500,
     icon: '',
+    stripe_price_id: pricingPlans['year'],
   },
   {
     id: 13,
@@ -71,6 +78,7 @@ const products: Product[] = [
       'One-Time License',
     price: 990,
     icon: '',
+    stripe_price_id: pricingPlans['onetime'],
   },
 ];
 
@@ -104,6 +112,7 @@ const cartSlice = createSlice({
           icon: targetProduct.icon,
           name: targetProduct.name,
           description: targetProduct.description,
+          stripe_price_id: targetProduct.stripe_price_id,
         };
 
         state.items.push(newItem);
