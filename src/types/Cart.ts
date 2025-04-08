@@ -4,6 +4,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  stripe_price_id: string;
 }
 
 export interface CartItem {
@@ -13,4 +14,5 @@ export interface CartItem {
   icon: string;
   name: string;
   description: string;
+  stripe_price_id: string;
 }

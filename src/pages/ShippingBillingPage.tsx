@@ -142,7 +142,10 @@ const ShippingBillingPage: React.FC = () => {
         await handlePurchase('one-payment', {
           payment_method_id: paymentMethod.id,
           email: user.email,
-          amount: totalPrice * 100, // Amount in cents
+          products: cart_items.map(item => ({
+            price_id: item.stripe_price_id,
+            quantity: item.quantity,
+          })),
         });
       } catch (err) {
         console.error('Error processing payment:', err);

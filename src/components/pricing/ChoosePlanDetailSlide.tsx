@@ -1,12 +1,11 @@
 import React from 'react';
 import PurchaseCardDetailComp from './PurchaseCardDetailComp';
 import OneTimeSetupComp from './OneTimeSetupComp';
-import { pricingPlans } from '../../utils/stripe';
 
 const ChoosePlanDetailSlide: React.FC = () => {
   const focusIndex = 1;
   const oneTimeSubscription = {
-    id: pricingPlans['onetime'],
+    id: 13,
     title: '1 Time Setup',
     price: 990,
     period: '',
@@ -26,7 +25,7 @@ const ChoosePlanDetailSlide: React.FC = () => {
   };
   const subscriptions = [
     {
-      id: pricingPlans['year'],
+      id: 12,
       title: 'Yearly License',
       price: 1500,
       period: 'Year',
@@ -40,7 +39,7 @@ const ChoosePlanDetailSlide: React.FC = () => {
         'For established businesses looking to cut costs while maximizing long-term profitability.',
     },
     {
-      id: pricingPlans['month'],
+      id: 11,
       title: 'Monthly License',
       price: 150,
       period: 'Month',
@@ -54,7 +53,7 @@ const ChoosePlanDetailSlide: React.FC = () => {
         'Ideal for businesses with consistent bookings that need flexibility month-to-month.',
     },
     {
-      id: pricingPlans['day'],
+      id: 10,
       title: 'Daily License',
       price: 40,
       period: 'Day',

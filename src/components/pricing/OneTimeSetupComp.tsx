@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import RoundButton from '../RoundButton';
 import { RootState } from '../../redux/store';
-import handlePurchase from '../../utils/stripe';
+import { addCartItem } from '../../redux/cartSlice';
 
 interface OneTimeSetupCompProps {
   title: string;
@@ -12,7 +12,7 @@ interface OneTimeSetupCompProps {
   placeholder: string;
   subTitle: string[];
   content: string[];
-  planId: string;
+  planId: number;
 }
 
 const OneTimeSetupComp: React.FC<OneTimeSetupCompProps> = ({
@@ -24,15 +24,16 @@ const OneTimeSetupComp: React.FC<OneTimeSetupCompProps> = ({
   className = '',
   planId,
 }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.user);
 
   const handleSignUp = async () => {
     if (user) {
-      await handlePurchase('subscription', {
-        email: user.email,
-        plan_id: planId,
-      });
+      dispatch(addCartItem({
+        product_id: planId,
+        quantity: 1
+      }));
     } else {
       navigate('/signup');
     }
