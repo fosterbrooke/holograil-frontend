@@ -2,6 +2,7 @@ export interface Product {
   id: number;
   icon: string;
   name: string;
+  key?: string;
   description: string;
   price: number;
   stripe_price_id: string;
@@ -13,6 +14,7 @@ export interface CartItem {
   quantity: number;
   icon: string;
   name: string;
+  key?: string;
   description: string;
   stripe_price_id: string;
 }
