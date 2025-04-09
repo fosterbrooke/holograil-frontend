@@ -6,12 +6,14 @@ import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
 
 import ProductItem from '../components/accounts/products/ProductItem';
 import RoundButton from '../components/RoundButton';
-import { removeItem } from '../redux/cartSlice';
+import { removeItem, setShippingFee } from '../redux/cartSlice';
 import { CartItem } from '../types/Cart';
 import { RootState } from '../redux/store';
 import handlePurchase from '../utils/stripe';
 import { useTermsModal } from '../components/terms-and-conditions/TermsModalContext';
 import TermsCheckModal from '../components/terms-and-conditions/TermsCheckModal';
+import { getShippingFee } from '../services/shipping.service';
+import Spinner from '../components/Spinner';
 
 interface BillingInfoItemProps {
   label: string;
@@ -87,7 +89,8 @@ const ShippingBillingPage: React.FC = () => {
       !state ||
       !zip ||
       !country ||
-      !isCardComplete
+      !isCardComplete ||
+      shipping_fee === 0
     ) {
       return false;
     }
@@ -142,6 +145,7 @@ const ShippingBillingPage: React.FC = () => {
         await handlePurchase('one-payment', {
           payment_method_id: paymentMethod.id,
           email: user.email,
+          shipping_fee: shipping_fee,
           products: cart_items.map(item => ({
             price_id: item.stripe_price_id,
             quantity: item.quantity,
@@ -184,6 +188,20 @@ const ShippingBillingPage: React.FC = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useEffect(() => {
+    // If either value is empty, skip
+    if (!zip || !country) return;
+    dispatch(setShippingFee(0));
+
+    const delayDebounce = setTimeout(async () => {
+      const { fee } = await getShippingFee(zip, country, cart_items);
+      dispatch(setShippingFee(fee));
+    }, 800);
+
+    // Cancel the timeout if user types again
+    return () => clearTimeout(delayDebounce);
+  }, [zip, country, cart_items]);
 
   const cardElementOptions = {
     style: {
@@ -273,87 +291,6 @@ const ShippingBillingPage: React.FC = () => {
                 onChange={handleCardChange}
               />
             </div>
-            {/* <div className="mt-[24px] sm:bg-white rounded-[10px] sm:shadow-custom-multiple">
-                <form className="sm:px-[32px] py-4 flex sm:flex-row flex-col sm:space-x-4">
-                  <div className="flex sm:flex-row flex-col sm:items-center items-start sm:w-2/3 w-full font-bold">
-                    <label className="hidden sm:inline w-[120px] sm:text-[24px] text-[16px] text-right mr-8">
-                      Card
-                    </label>
-                    <img
-                      className="sm:inline hidden mr-2"
-                      src="/accounts/shipping/credit_card.svg"
-                    />
-                    <label className="sm:hidden font-bold sm:text-[20px] text-[12px] mb-2">
-                      Card Number
-                    </label>
-                    <input
-                      type="tel"
-                      name="number"
-                      className="sm:max-w-[250px] w-full sm:bg-transparent sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2  shadow-lg sm:shadow-none"
-                      placeholder=""
-                      pattern="[\d| ]{16,22}"
-                      maxLength={19}
-                      required
-                      value={cardValues.number}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="flex sm:flex-row flex-col sm:w-1/3 w-full sm:space-x-4">
-                    <label className="font-bold sm:hidden sm:text-[20px] text-[12px] my-4">
-                      Expiration Date
-                    </label>
-                    <input
-                      type="tel"
-                      name="expiry"
-                      className="sm:max-w-[105px] w-full sm:bg-transparent bg-white sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2 shadow-lg sm:shadow-none"
-                      placeholder="MM/YY"
-                      pattern="\d\d/\d\d"
-                      required
-                      value={cardValues.expiry}
-                      onChange={handleInputChange}
-                    />
-                    <label className="font-bold sm:hidden sm:text-[20px] text-[12px] my-4">
-                      Security Code
-                    </label>
-                    <input
-                      type="tel"
-                      name="cvc"
-                      className="sm:w-1/2 w-full bg-transparent sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2 shadow-lg sm:shadow-none"
-                      placeholder=" CVC"
-                      pattern="\d{3}"
-                      required
-                      value={cardValues.cvc}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="sm:hidden flex flex-col">
-                    <label className="font-bold sm:hidden sm:text-[20px] text-[12px] my-4">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      className="w-full bg-transparent sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2 shadow-lg sm:shadow-none"
-                      placeholder=""
-                      pattern="[a-zA-Z\s-]+"
-                      required
-                      value={name}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <CardElement />
-                  <div className="sm:hidden w-full flex space-x-2 mt-4">
-                    <input type="checkbox" />
-                    <span className="text-[12px]">Save or update card information</span>
-                  </div>
-                  <div className="sm:hidden w-full flex justify-center mt-12">
-                    <RoundButton
-                      text="Checkout"
-                      className="sm:hidden w-full rounded-[10px] w-1/2"
-                    />
-                  </div>
-                </form>
-              </div> */}
           </div>
           <div className="sm:mt-[54px] mt-16 flex flex-col flex-grow flex-shrink-1">
             <div className="w-full flex-grow flex-shrink-1 rounded-[10px] flex flex-col sm:space-y-6 space-y-2 bg-white shadow-custom-multiple py-8 px-[21px] items-center mb-16">
@@ -384,9 +321,14 @@ const ShippingBillingPage: React.FC = () => {
               </div>
               <div className="max-w-[420px] w-full flex justify-between items-center sm:text-[20px] text-[12px] text-[#404040] p-2">
                 <div>Shipping Fee</div>
-                <div className="font-bold text-black">
-                  ${shipping_fee.toFixed(2)}
-                </div>
+                {
+                  shipping_fee ?
+                    <div className="font-bold text-black">
+                      ${shipping_fee.toFixed(2)}
+                    </div>
+                    : <Spinner />
+                }
+
               </div>
               <hr className="max-w-[420px] w-full flex-shrink-1 text-primary" />
               <div className="max-w-[420px] w-full flex justify-between items-center font-bold sm:text-[24px] text-[12px] p-2 text-black">

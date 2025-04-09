@@ -11,7 +11,7 @@ interface CartState {
 
 const initialState: CartState = {
   items: [],
-  shipping_fee: 20,
+  shipping_fee: 0,
   totalCartPrice: 0,
   totalPrice: 0,
 };
@@ -21,6 +21,7 @@ const products: Product[] = [
     id: 1,
     icon: '',
     name: 'Perforated Paper (4x6”)',
+    key: 'perforated_paper',
     description:
       'Perforated paper helps you easily align and attach the lenticular sheets for a seamless finish. Ideal for creating perfect, clean prints, this is an essential accessory in delivering high-quality photo booth prints.',
     price: 220,
@@ -30,6 +31,7 @@ const products: Product[] = [
     id: 2,
     icon: '',
     name: 'Adhesion Roller',
+    key: 'adhesion_roller',
     description:
       'The adhesion roller is designed to eliminate air bubbles while securing lenticular sheets to the base paper. With an ergonomic handle and smooth application, this tool ensures a flawless, professional finish every time.',
     price: 300,
@@ -38,6 +40,7 @@ const products: Product[] = [
   {
     id: 3,
     name: 'Luggage Tag Cutter',
+    key: 'luggage_tag_cutter',
     description:
       'Create durable, perfectly sized tags for all your travels with our precision Luggage Tag Cutter. This tool quickly and efficiently cuts your lenticular prints into luggage tags that will elevate your product line, ensuring clean, professional edges every time.',
     price: 220,
@@ -110,6 +113,7 @@ const cartSlice = createSlice({
           quantity,
           price: targetProduct.price,
           icon: targetProduct.icon,
+          key: targetProduct.key,
           name: targetProduct.name,
           description: targetProduct.description,
           stripe_price_id: targetProduct.stripe_price_id,

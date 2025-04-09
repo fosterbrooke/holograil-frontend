@@ -15,6 +15,7 @@ interface LicensePurchaseItem {
 interface PurchaseRequestBody {
   email: string;
   payment_method_id?: string;
+  shipping_fee: number;
   products: LicensePurchaseItem[];
 }
 
