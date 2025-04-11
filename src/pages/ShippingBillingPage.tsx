@@ -6,7 +6,7 @@ import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
 
 import ProductItem from '../components/accounts/products/ProductItem';
 import RoundButton from '../components/RoundButton';
-import { removeItem, setShippingFee } from '../redux/cartSlice';
+import { getAllItemsLicense, removeItem, setShippingFee } from '../redux/cartSlice';
 import { CartItem } from '../types/Cart';
 import { RootState } from '../redux/store';
 import handlePurchase from '../utils/stripe';
@@ -18,6 +18,7 @@ import Spinner from '../components/Spinner';
 interface BillingInfoItemProps {
   label: string;
   value: string;
+  readOnly?: boolean;
   className?: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
@@ -26,6 +27,7 @@ const BillingInfoItem: React.FC<BillingInfoItemProps> = ({
   label,
   value,
   className,
+  readOnly,
   onChange,
 }) => {
   return (
@@ -45,6 +47,7 @@ const BillingInfoItem: React.FC<BillingInfoItemProps> = ({
         onChange={onChange}
         className="bg-transparent sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2 w-[50%]"
         placeholder={label}
+        readOnly={readOnly}
       />
     </div>
   );
@@ -64,6 +67,7 @@ const ShippingBillingPage: React.FC = () => {
     totalPrice,
   } = useSelector((state: RootState) => state.cart);
   const { user } = useSelector((state: RootState) => state.user);
+  const isAllCartItemsLicense = useSelector(getAllItemsLicense);
 
   const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
@@ -89,8 +93,7 @@ const ShippingBillingPage: React.FC = () => {
       !state ||
       !zip ||
       !country ||
-      !isCardComplete ||
-      shipping_fee === 0
+      !isCardComplete
     ) {
       return false;
     }
@@ -120,18 +123,7 @@ const ShippingBillingPage: React.FC = () => {
       try {
         const { error, paymentMethod } = await stripe.createPaymentMethod({
           type: 'card',
-          card: cardElement,
-          billing_details: {
-            name,
-            email,
-            address: {
-              line1: address,
-              city,
-              state,
-              postal_code: zip,
-              country,
-            },
-          },
+          card: cardElement
         });
 
         if (error) {
@@ -165,7 +157,7 @@ const ShippingBillingPage: React.FC = () => {
   ) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    if (!isAllCartItemsLicense && !validateForm()) {
       alert('Complete the form');
     }
     else {
@@ -191,16 +183,19 @@ const ShippingBillingPage: React.FC = () => {
 
   useEffect(() => {
     // If either value is empty, skip
-    if (!zip || !country) return;
-    dispatch(setShippingFee(0));
+    if (isAllCartItemsLicense) {
+      dispatch(setShippingFee(0));
+    } else {
+      if (!zip || !country) return;
 
-    const delayDebounce = setTimeout(async () => {
-      const { fee } = await getShippingFee(zip, country, cart_items);
-      dispatch(setShippingFee(fee));
-    }, 800);
+      const delayDebounce = setTimeout(async () => {
+        const { fee } = await getShippingFee(zip, country, cart_items);
+        dispatch(setShippingFee(fee));
+      }, 800);
 
-    // Cancel the timeout if user types again
-    return () => clearTimeout(delayDebounce);
+      // Cancel the timeout if user types again
+      return () => clearTimeout(delayDebounce);
+    }
   }, [zip, country, cart_items]);
 
   const cardElementOptions = {
@@ -228,24 +223,28 @@ const ShippingBillingPage: React.FC = () => {
               <BillingInfoItem
                 label="Name"
                 value={name}
+                readOnly={isAllCartItemsLicense}
                 onChange={(e) => setName(e.target.value)}
               />
               <hr className=" border-custom-white border" />
               <BillingInfoItem
                 label="Email"
                 value={email}
+                readOnly={isAllCartItemsLicense}
                 onChange={(e) => setEmail(e.target.value)}
               />
               <hr className=" border-custom-white border" />
               <BillingInfoItem
                 label="Address"
                 value={address}
+                readOnly={isAllCartItemsLicense}
                 onChange={(e) => setAddress(e.target.value)}
               />
               <hr className=" border-custom-white border" />
               <BillingInfoItem
                 label="City"
                 value={city}
+                readOnly={isAllCartItemsLicense}
                 onChange={(e) => setCity(e.target.value)}
               />
               <hr className="border-custom-white border" />
@@ -254,6 +253,7 @@ const ShippingBillingPage: React.FC = () => {
                   className="pr-0 w-2/3"
                   label="State"
                   value={state}
+                  readOnly={isAllCartItemsLicense}
                   onChange={(e) => setState(e.target.value)}
                 />
                 <div
@@ -272,6 +272,7 @@ const ShippingBillingPage: React.FC = () => {
                     onChange={(e) => setZip(e.target.value)}
                     className="bg-transparent sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2 sm:max-w-[100px] max-w-[70px]"
                     placeholder="zip"
+                    readOnly={isAllCartItemsLicense}
                   />
                 </div>
               </div>
@@ -279,6 +280,7 @@ const ShippingBillingPage: React.FC = () => {
               <BillingInfoItem
                 label="Country"
                 value={country}
+                readOnly={isAllCartItemsLicense}
                 onChange={(e) => setCountry(e.target.value)}
               />
             </div>
@@ -322,7 +324,8 @@ const ShippingBillingPage: React.FC = () => {
               <div className="max-w-[420px] w-full flex justify-between items-center sm:text-[20px] text-[12px] text-[#404040] p-2">
                 <div>Shipping Fee</div>
                 {
-                  shipping_fee ?
+                  (isAllCartItemsLicense && shipping_fee === 0 ||
+                    !isAllCartItemsLicense && shipping_fee > 0) ?
                     <div className="font-bold text-black">
                       ${shipping_fee.toFixed(2)}
                     </div>

@@ -3,16 +3,18 @@ import { useNavigate } from 'react-router-dom';
 
 import RoundButton from '../../RoundButton';
 import { getLicenseByUser } from '../../../services/license.service';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { User } from '../../../types/User';
 import { License } from '../../../types/License';
 import CopyComp from './CopyComp';
 import Spinner from '../../Spinner';
+import { setResourceTabActive, setResourceTabDisable } from '../../../redux/userSlice';
 
 type ActiveTab = 'current' | 'past';
 
 const SubscriptionTabs: React.FC = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const user = useSelector(
@@ -33,7 +35,7 @@ const SubscriptionTabs: React.FC = () => {
 
         const licenses = await getLicenseByUser(user.email);
 
-        if (licenses) {
+        if (licenses.length > 0) {
           const nowtime = new Date();
 
           const newSubscriptionInfo = {
@@ -57,9 +59,14 @@ const SubscriptionTabs: React.FC = () => {
               })),
           };
 
+          dispatch(setResourceTabActive());
           setSubScriptionInfo(newSubscriptionInfo);
-          setIsLoading(false);
+          
+        } else {
+          dispatch(setResourceTabDisable());
+          setSubScriptionInfo({current: [], past: []});
         }
+        setIsLoading(false);
       }
     };
 
@@ -151,12 +158,6 @@ const SubscriptionTabs: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                {/* <div>
-                  <div className="font-semibold text-[24px] text-primary mt-[64px] mb-[15px]">
-                    Your Hardware ID{' '}
-                  </div>
-                  <div className="bg-custom-white rounted-[10px] h-[60px] w-full" />
-                </div> */}
               </div>
             )}
             {!isLoading && currentData.length === 0 && (
@@ -175,40 +176,6 @@ const SubscriptionTabs: React.FC = () => {
             )}
           </div>
         </div>
-        {/* Your Rececnt Payments */}
-        {/* {currentData.length > 0
-          && activeTab === 'current'
-          && (
-            <div className="flex-grow flex-shrink-1 max-w-[393px] font-poppins">
-              <div className="font-semibold text-[24px] text-primary mt-[64px] mb-[15px]">
-                Your Recent Payments
-              </div>
-              <div>
-                {currentData.payments.map((payment, index) => (
-                  <div
-                    key={index}
-                    className={`flex items-center space-x-[19px] ${index % 2 == 1 ? 'bg-custom-white rounded-[12px]' : 'bg-white'}`}
-                  >
-                    <div
-                      className={`flex items-center justify-center font-semibold text-[20px] my-[29px] text-white mx-[18px] w-[62px] h-[62px] rounded-[31px] ${index % 2 == 0 ? 'bg-custom-blue' : 'bg-primary'} flex-shrink-0`}
-                    >
-                      {payment.id}
-                    </div>
-                    <div className="flex flex-col space-y-[7px] my-[10px]">
-                      <div className="font-semibold text-[16px]">
-                        {payment.event}
-                      </div>
-                      <div className="text-[13px]">{payment.type}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className=" flex items-center justify-center w-full mt-[14px]">
-                <RoundButton text="View full list" className="rounded-[70px]" />
-              </div>
-            </div>
-          )}
-      </div> */}
       </div>
     </div>
   );
