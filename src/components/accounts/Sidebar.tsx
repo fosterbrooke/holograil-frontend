@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeaderItem, accountsHeaderItems } from '../../types/HeaderItem';
+import { HeaderItem } from '../../types/HeaderItem';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { RootState } from '../../redux/store';
@@ -16,6 +16,9 @@ const Sidebar: React.FC<SidebarProps> = ({ onClose, className = '' }) => {
   const selectedAccountsItem = useSelector(
     (state: RootState) => state.user.selectedAccountsItem
   );
+  const accountsHeaderItems = useSelector(
+    (state: RootState) => state.user.accountHeaderItems
+  )
 
   const handleItemClick = (item: HeaderItem) => {
     dispatch(setSelectedAccountsItem(item.name.toLowerCase()));

@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { UserResponse } from '../types/User';
+import { HeaderItem } from '../types/HeaderItem';
 
 interface UserState {
   user: UserResponse | null;
@@ -9,7 +10,16 @@ interface UserState {
   selectedAccountsItem: string | null;
   selectedSettingsSubItem: string | null;
   headerVisible: boolean;
+  accountHeaderItems: HeaderItem[];
 }
+
+const accountHeaderItems: HeaderItem[] = [
+  { name: 'Overview', link: '/accounts/overview', icon: 'overview.svg' },
+  { name: 'Resources', link: '/accounts/resources', icon: 'resources.svg' },
+  { name: 'Plans', link: '/accounts/plans', icon: 'plans.svg' },
+  { name: 'Products', link: '/accounts/products', icon: 'products.svg' },
+  { name: 'Settings', link: '/accounts/settings', icon: 'settings.svg' },
+];
 
 const initialState: UserState = {
   user: null,
@@ -19,6 +29,7 @@ const initialState: UserState = {
   selectedAccountsItem: null,
   selectedSettingsSubItem: null,
   headerVisible: true,
+  accountHeaderItems: accountHeaderItems.filter(item => item.name !== 'Resources'),
 };
 
 const userSlice = createSlice({
@@ -54,6 +65,12 @@ const userSlice = createSlice({
     hideHeader: (state) => {
       state.headerVisible = false;
     },
+    setResourceTabActive: (state) => {
+      state.accountHeaderItems = accountHeaderItems;
+    },
+    setResourceTabDisable: (state) => {
+      state.accountHeaderItems = accountHeaderItems.filter(item => item.name !== 'Resources');
+    }
   },
 });
 
@@ -66,6 +83,8 @@ export const {
   setLoading,
   showHeader,
   hideHeader,
+  setResourceTabActive,
+  setResourceTabDisable,
 } = userSlice.actions;
 
 export default userSlice.reducer;

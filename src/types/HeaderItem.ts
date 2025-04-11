@@ -21,11 +21,6 @@ export const accountsHeaderItems: HeaderItem[] = [
 ];
 
 export const settingsSubItems: HeaderItem[] = [
-  {
-    name: 'Subscriptions',
-    link: '/accounts/settings/subscriptions',
-    icon: 'subscriptions.svg',
-  },
   { name: 'Invoice', link: '/accounts/settings/invoice', icon: 'invoice.svg' },
   {
     name: 'User Management',

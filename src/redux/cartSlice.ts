@@ -11,7 +11,7 @@ interface CartState {
 
 const initialState: CartState = {
   items: [],
-  shipping_fee: 0,
+  shipping_fee: -100,
   totalCartPrice: 0,
   totalPrice: 0,
 };
@@ -176,6 +176,9 @@ const cartSlice = createSlice({
 export const getCartItemsCount = (state: { cart: CartState }) => {
   return state.cart.items.reduce((total, item) => total + item.quantity, 0);
 };
+
+export const getAllItemsLicense = (state: { cart: CartState }) =>
+  state.cart.items.every(item => item.product_id >= 10);
 
 export const {
   addCartItem,
