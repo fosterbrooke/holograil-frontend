@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { StripeCardElementChangeEvent } from '@stripe/stripe-js';
-import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
 
 import ProductItem from '../components/accounts/products/ProductItem';
 import RoundButton from '../components/RoundButton';
@@ -57,9 +55,6 @@ const ShippingBillingPage: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const stripe = useStripe();
-  const elements = useElements();
-
   const {
     items: cart_items,
     totalCartPrice,
@@ -77,7 +72,6 @@ const ShippingBillingPage: React.FC = () => {
   const [zip, setZip] = useState<string>('');
   const [country, setCountry] = useState<string>('');
 
-  const [isCardComplete, setIsCardComplete] = useState(false);
   const { openTermsModal } = useTermsModal();
 
   const handleRemove = (id: number) => {
@@ -92,50 +86,17 @@ const ShippingBillingPage: React.FC = () => {
       !city ||
       !state ||
       !zip ||
-      !country ||
-      !isCardComplete
+      !country
     ) {
       return false;
     }
     return true;
   };
 
-  const handleCardChange = (event: StripeCardElementChangeEvent) => {
-    setIsCardComplete(event.complete); // Check if card details are fully entered
-  };
-
   const handleConfirmTerm = async () => {
     if (user) {
-      if (!stripe || !elements) {
-        alert('Stripe is not initialized.');
-        return;
-      }
-
-      // Use the CardElement to tokenize card details
-      const cardElement = elements.getElement(CardElement);
-
-      if (!cardElement) {
-        alert('CardElement not found.');
-        // setIsProcessing(false);
-        return;
-      }
-
       try {
-        const { error, paymentMethod } = await stripe.createPaymentMethod({
-          type: 'card',
-          card: cardElement
-        });
-
-        if (error) {
-          console.error('Payment method creation error:', error);
-          alert(error.message);
-          return;
-        }
-
-        console.log('Payment method created successfully:', paymentMethod);
-
         await handlePurchase('one-payment', {
-          payment_method_id: paymentMethod.id,
           email: user.email,
           shipping_fee: shipping_fee,
           products: cart_items.map(item => ({
@@ -165,22 +126,6 @@ const ShippingBillingPage: React.FC = () => {
     }
   };
 
-  const [cardFontSize, setCardFontSize] = useState(getFontSize());
-
-  function getFontSize() {
-    if (window.innerWidth < 480) return '12px';
-    if (window.innerWidth < 768) return '14px';
-    return '24px';
-  }
-
-  useEffect(() => {
-    const handleResize = () => {
-      setCardFontSize(getFontSize());
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   useEffect(() => {
     // If either value is empty, skip
     if (isAllCartItemsLicense) {
@@ -198,15 +143,6 @@ const ShippingBillingPage: React.FC = () => {
     }
   }, [zip, country, cart_items]);
 
-  const cardElementOptions = {
-    style: {
-      base: {
-        fontSize: cardFontSize,
-      },
-    },
-    hidePostalCode: true,
-  };
-
   return (
     <div className="flex justify-center w-screen">
       <div className="sm:bg-custom-white bg-white max-w-[1440px] w-full flex items-center flex-col">
@@ -215,92 +151,86 @@ const ShippingBillingPage: React.FC = () => {
           className="hidden lg:flex my-16 w-[348px] h-[60px]"
         />
         <div className="w-full flex sm:space-x-[48px] lg:flex-row flex-col flex-col-reverse px-[8%] mb-12">
-          <div className="w-full lg:w-[70%] rounded-[10px] lg:px-0">
-            <div className="font-bold sm:text-[20px] text-[16px] text-black">
-              SHIPPING & BILLING INFORMATION
-            </div>
-            <div className="w-full mt-[24px] bg-white rounded-[10px] shadow-custom-multiple">
-              <BillingInfoItem
-                label="Name"
-                value={name}
-                readOnly={isAllCartItemsLicense}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <hr className=" border-custom-white border" />
-              <BillingInfoItem
-                label="Email"
-                value={email}
-                readOnly={isAllCartItemsLicense}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <hr className=" border-custom-white border" />
-              <BillingInfoItem
-                label="Address"
-                value={address}
-                readOnly={isAllCartItemsLicense}
-                onChange={(e) => setAddress(e.target.value)}
-              />
-              <hr className=" border-custom-white border" />
-              <BillingInfoItem
-                label="City"
-                value={city}
-                readOnly={isAllCartItemsLicense}
-                onChange={(e) => setCity(e.target.value)}
-              />
-              <hr className="border-custom-white border" />
-              <div className="w-full flex items-center">
-                <BillingInfoItem
-                  className="pr-0 w-2/3"
-                  label="State"
-                  value={state}
-                  readOnly={isAllCartItemsLicense}
-                  onChange={(e) => setState(e.target.value)}
-                />
-                <div
-                  className={`py-[18px] flex items-center sm:px-[32px] sm:pr-6 space-x-[24px]`}
-                >
-                  <label
-                    htmlFor="zip"
-                    className="max-w-[60px] sm:text-[24px] text-[12px] font-semibold text-right"
-                  >
-                    Zip
-                  </label>
-                  <input
-                    type="text"
-                    id={zip.toLowerCase()}
-                    value={zip}
-                    onChange={(e) => setZip(e.target.value)}
-                    className="bg-transparent sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2 sm:max-w-[100px] max-w-[70px]"
-                    placeholder="zip"
-                    readOnly={isAllCartItemsLicense}
-                  />
-                </div>
+          {
+            !isAllCartItemsLicense &&
+            <div className="w-full lg:w-[70%] rounded-[10px] lg:px-0">
+              <div className="font-bold sm:text-[20px] text-[16px] text-black">
+                SHIPPING & BILLING INFORMATION
               </div>
-              <hr className=" border-custom-white border" />
-              <BillingInfoItem
-                label="Country"
-                value={country}
-                readOnly={isAllCartItemsLicense}
-                onChange={(e) => setCountry(e.target.value)}
-              />
+              <div className="w-full mt-[24px] bg-white rounded-[10px] shadow-custom-multiple">
+                <BillingInfoItem
+                  label="Name"
+                  value={name}
+                  readOnly={isAllCartItemsLicense}
+                  onChange={(e) => setName(e.target.value)}
+                />
+                <hr className=" border-custom-white border" />
+                <BillingInfoItem
+                  label="Email"
+                  value={email}
+                  readOnly={isAllCartItemsLicense}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <hr className=" border-custom-white border" />
+                <BillingInfoItem
+                  label="Address"
+                  value={address}
+                  readOnly={isAllCartItemsLicense}
+                  onChange={(e) => setAddress(e.target.value)}
+                />
+                <hr className=" border-custom-white border" />
+                <BillingInfoItem
+                  label="City"
+                  value={city}
+                  readOnly={isAllCartItemsLicense}
+                  onChange={(e) => setCity(e.target.value)}
+                />
+                <hr className="border-custom-white border" />
+                <div className="w-full flex items-center">
+                  <BillingInfoItem
+                    className="pr-0 w-2/3"
+                    label="State"
+                    value={state}
+                    readOnly={isAllCartItemsLicense}
+                    onChange={(e) => setState(e.target.value)}
+                  />
+                  <div
+                    className={`py-[18px] flex items-center sm:px-[32px] sm:pr-6 space-x-[24px]`}
+                  >
+                    <label
+                      htmlFor="zip"
+                      className="max-w-[60px] sm:text-[24px] text-[12px] font-semibold text-right"
+                    >
+                      Zip
+                    </label>
+                    <input
+                      type="text"
+                      id={zip.toLowerCase()}
+                      value={zip}
+                      onChange={(e) => setZip(e.target.value)}
+                      className="bg-transparent sm:text-[24px] text-[12px] rounded-[10px] font-semibold p-2 sm:max-w-[100px] max-w-[70px]"
+                      placeholder="zip"
+                      readOnly={isAllCartItemsLicense}
+                    />
+                  </div>
+                </div>
+                <hr className=" border-custom-white border" />
+                <BillingInfoItem
+                  label="Country"
+                  value={country}
+                  readOnly={isAllCartItemsLicense}
+                  onChange={(e) => setCountry(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="font-bold sm:text-[20px] text-[16px] text-black mt-[64px]">
-              PAYMENT INFORMATION
-            </div>
-            <div className="mt-[24px] bg-white rounded-[10px] shadow-custom-multiple px-8 py-4">
-              <CardElement
-                options={cardElementOptions}
-                onChange={handleCardChange}
-              />
-            </div>
-          </div>
+          }
           <div className="sm:mt-[54px] mt-16 flex flex-col flex-grow flex-shrink-1">
             <div className="w-full flex-grow flex-shrink-1 rounded-[10px] flex flex-col sm:space-y-6 space-y-2 bg-white shadow-custom-multiple py-8 px-[21px] items-center mb-16">
               <div className="text-start w-full text-primary font-bold sm:text-[30px] text-[16px]">
                 Items
               </div>
               <hr className="max-w-[420px] w-full flex-shrink-1 text-primary" />
-              <div className="w-full flex flex-col sm:space-y-6 space-y-2">
+              <div className="max-w-[420px] w-full flex flex-col sm:space-y-6 space-y-2">
                 {cart_items &&
                   cart_items.length > 0 &&
                   cart_items.map((product: CartItem, index: number) => (
@@ -338,7 +268,7 @@ const ShippingBillingPage: React.FC = () => {
                 <div>Total</div>
                 <div>${totalPrice.toFixed(2)}</div>
               </div>
-              <div className="sm:flex hidden w-full px-[16px] pt-[17px]">
+              <div className="sm:flex hidden max-w-[420px] w-full px-[16px] pt-[17px]">
                 <RoundButton
                   text="Checkout"
                   className="w-full rounded-[10px]"
