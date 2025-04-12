@@ -86,7 +86,8 @@ const ShippingBillingPage: React.FC = () => {
       !city ||
       !state ||
       !zip ||
-      !country
+      !country ||
+      shipping_fee <= 0
     ) {
       return false;
     }
@@ -266,7 +267,12 @@ const ShippingBillingPage: React.FC = () => {
               <hr className="max-w-[420px] w-full flex-shrink-1 text-primary" />
               <div className="max-w-[420px] w-full flex justify-between items-center font-bold sm:text-[24px] text-[12px] p-2 text-black">
                 <div>Total</div>
-                <div>${totalPrice.toFixed(2)}</div>
+                {
+                  (isAllCartItemsLicense && shipping_fee === 0 ||
+                    !isAllCartItemsLicense && shipping_fee > 0) ?
+                    <div>${totalPrice.toFixed(2)}</div> : <Spinner />
+                }
+
               </div>
               <div className="sm:flex hidden max-w-[420px] w-full px-[16px] pt-[17px]">
                 <RoundButton
