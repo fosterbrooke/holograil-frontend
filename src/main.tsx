@@ -11,6 +11,14 @@ import '@fontsource/poppins/600.css';
 import '@fontsource/poppins/700.css';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { BrowserRouter as Router } from 'react-router-dom';
+import ReactGA from 'react-ga4';
+
+ReactGA.initialize(import.meta.env.VITE_GTAG_ID);
+
+ReactGA.send({
+  hitType: 'pageview',
+  page: window.location.pathname,
+});
 
 // Ensure that the root element is of type HTMLElement
 const rootElement = document.getElementById('root') as HTMLElement;
