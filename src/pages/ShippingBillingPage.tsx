@@ -227,8 +227,17 @@ const ShippingBillingPage: React.FC = () => {
           }
           <div className="sm:mt-[54px] mt-16 flex flex-col flex-grow flex-shrink-1">
             <div className="w-full flex-grow flex-shrink-1 rounded-[10px] flex flex-col sm:space-y-6 space-y-2 bg-white shadow-custom-multiple py-8 px-[21px] items-center mb-16">
-              <div className="text-start w-full text-primary font-bold sm:text-[30px] text-[16px]">
-                Items
+              <div className={`w-full flex justify-between font-bold ${! isAllCartItemsLicense ? "" : "px-8"}`}>
+                <div className="text-start text-primary font-bold sm:text-[30px] text-[16px]">
+                  Items
+                </div>
+                <button
+                  className="flex items-center gap-x-2"
+                  onClick={() => history.back()}
+                >
+                  <img width="16" height="16" src="https://img.icons8.com/?size=100&id=11511&format=png&color=000000" />
+                  <span>Back</span>
+                </button>
               </div>
               <hr className="max-w-[420px] w-full flex-shrink-1 text-primary" />
               <div className="max-w-[420px] w-full flex flex-col sm:space-y-6 space-y-2">
