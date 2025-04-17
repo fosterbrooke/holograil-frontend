@@ -7,7 +7,7 @@ import {
 } from '../types/HeaderItem';
 
 import { hideHeader, setSelectedItem } from '../redux/userSlice';
-import { RootState } from '../redux/store';
+import {  } from '../redux/store';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
