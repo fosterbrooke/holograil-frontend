@@ -1,4 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import {
   HeaderItem,
@@ -6,15 +8,11 @@ import {
   accountsHeaderItems,
 } from '../types/HeaderItem';
 
-import { hideHeader, setSelectedItem } from '../redux/userSlice';
-import {  } from '../redux/store';
-
-import { useDispatch, useSelector } from 'react-redux';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
 import Logo from './Logo';
 import { User } from '../types/User';
 import Avatar from './accounts/Avatar';
+import { RootState } from '../redux/store';
+import { hideHeader, setSelectedItem } from '../redux/userSlice';
 
 const HeaderBar: React.FC = () => {
   const dispatch = useDispatch();
