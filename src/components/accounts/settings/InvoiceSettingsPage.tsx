@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { getInvoicesByUser } from '../../../services/invoice.service';
 import { Link } from 'react-router-dom';
-import { fetchAPI } from '../../../utils/api';
 import Spinner from '../../Spinner';
 
 interface Invoice {
@@ -63,7 +62,7 @@ const InvoiceSettingsPage: React.FC = () => {
   }
 
   const handlePrint = (receiptUrl: string) => {
-
+    console.log(receiptUrl);
   };
 
   const getDateFormat = (data: Date) => {
@@ -79,31 +78,6 @@ const InvoiceSettingsPage: React.FC = () => {
 
   return (
     <div className="flex flex-col">
-      {/* {
-        invoices.map((invoice: Invoice, idx: number) =>
-          <div
-            key={idx}
-            className="flex justify-between py-4"
-          >
-            <div><span>{idx + 1}</span></div>
-            <div className="underline">
-              <Link to={invoice.invoice_url} target='_blank'>
-                {new Date(invoice.created_at).toUTCString()}
-              </Link>
-            </div>
-            <div className="flex gap-x-2">
-              <button onClick={() => handleDownload(invoice.invoice_url)}>
-                <img width="16" height="16" src="https://img.icons8.com/?size=100&id=365&format=png&color=000000"></img>
-              </button>
-              <button onClick={() => handlePrint(invoice.invoice_url)}>
-                <img width="16" height="16" src="https://img.icons8.com/?size=100&id=10338&format=png&color=000000"></img>
-              </button>
-            </div>
-          </div>
-        )
-      } */}
-
-
       <div className="relative overflow-x-auto mt-4">
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
           <thead className="bg-white text-xs text-gray-900 uppercase dark:text-gray-400">
@@ -128,7 +102,7 @@ const InvoiceSettingsPage: React.FC = () => {
               </tr>
             </tbody> :
               invoices.length > 0 ? invoices.map((invoice: Invoice, idx: number) =>
-                <tr className="bg-white dark:bg-gray-800">
+                <tr className="bg-white dark:bg-gray-800" key={idx}>
                   <th scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
                     <span>{idx + 1}</span>
                   </th>
