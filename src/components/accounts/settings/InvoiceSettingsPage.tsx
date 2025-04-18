@@ -3,7 +3,12 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { getInvoicesByUser } from '../../../services/invoice.service';
 import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faDownload, faPrint } from "@fortawesome/free-solid-svg-icons";
 import Spinner from '../../Spinner';
+
+import { library } from "@fortawesome/fontawesome-svg-core";
+library.add(faDownload);
 
 interface Invoice {
   user_id: string;
@@ -113,11 +118,11 @@ const InvoiceSettingsPage: React.FC = () => {
                   </td>
                   <td className="px-6 py-4">
                     <span className="flex items-center gap-x-2">
-                      <button onClick={() => handleDownload(invoice.invoice_url)}>
-                        <img width="16" height="16" src="https://img.icons8.com/?size=100&id=365&format=png&color=000000"></img>
+                      <button onClick={() => handleDownload(invoice.invoice_url)} style={{fontSize: '16px'}}>
+                        <FontAwesomeIcon icon={faDownload} />
                       </button>
-                      <button onClick={() => handlePrint(invoice.invoice_url)}>
-                        <img width="16" height="16" src="https://img.icons8.com/?size=100&id=10338&format=png&color=000000"></img>
+                      <button onClick={() => handlePrint(invoice.invoice_url)} style={{fontSize: '16px'}}>
+                        <FontAwesomeIcon icon={faPrint} />
                       </button>
                     </span>
                   </td>
