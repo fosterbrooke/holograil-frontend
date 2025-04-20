@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   HeaderItem,
   headerItems as origin_headerItems,
-  accountsHeaderItems,
+  accountHeaderItems,
 } from '../types/HeaderItem';
 
 import Logo from './Logo';
@@ -38,7 +38,7 @@ const HeaderBar: React.FC = () => {
 
   useEffect(() => {
     if (pathname.startsWith('/accounts')) {
-      setHeaderItems(accountsHeaderItems);
+      setHeaderItems(accountHeaderItems);
     } else {
       setHeaderItems(origin_headerItems);
     }
@@ -62,7 +62,7 @@ const HeaderBar: React.FC = () => {
         setHeaderItems(origin_headerItems);
       }
     } else {
-      setHeaderItems(accountsHeaderItems);
+      setHeaderItems(accountHeaderItems);
     }
   }, [user, isMenuOpen]);
 

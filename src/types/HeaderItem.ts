@@ -12,7 +12,7 @@ export const headerItems: HeaderItem[] = [
   { name: 'Accessories', link: '/accessories' },
 ];
 
-export const accountsHeaderItems: HeaderItem[] = [
+export const accountHeaderItems: HeaderItem[] = [
   { name: 'Overview', link: '/accounts/overview', icon: 'overview.svg' },
   { name: 'Resources', link: '/accounts/resources', icon: 'resources.svg' },
   { name: 'Plans', link: '/accounts/plans', icon: 'plans.svg' },

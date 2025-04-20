@@ -25,6 +25,7 @@ const InvoiceSettingsPage: React.FC = () => {
     setIsLoading(true);
 
     const getInvoices = async () => {
+      console.log(user?.id);
       const result = await getInvoicesByUser(user?.id || '')
       setInvoices(result);
       setIsLoading(false);

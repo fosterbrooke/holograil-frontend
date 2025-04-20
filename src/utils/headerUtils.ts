@@ -7,7 +7,7 @@ import {
   showHeader,
 } from '../redux/userSlice';
 import {
-  accountsHeaderItems,
+  accountHeaderItems,
   headerItems,
   settingsSubItems,
 } from '../types/HeaderItem';
@@ -44,7 +44,7 @@ export const updateCurrentSelection = (
     localStorage.setItem('selectedSettingsSubItem', currentItem.name);
   }
 
-  currentItem = accountsHeaderItems.find((item) => item.link === currentPath);
+  currentItem = accountHeaderItems.find((item) => item.link === currentPath);
   if (currentItem) {
     dispatch(setSelectedAccountsItem(currentItem.name.toLowerCase()));
     localStorage.setItem(

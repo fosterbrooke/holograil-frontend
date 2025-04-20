@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { UserResponse } from '../types/User';
 import { HeaderItem } from '../types/HeaderItem';
+import { accountHeaderItems } from '../types/HeaderItem';
 
 interface UserState {
   user: UserResponse | null;
@@ -12,14 +13,6 @@ interface UserState {
   headerVisible: boolean;
   accountHeaderItems: HeaderItem[];
 }
-
-const accountHeaderItems: HeaderItem[] = [
-  { name: 'Overview', link: '/accounts/overview', icon: 'overview.svg' },
-  { name: 'Resources', link: '/accounts/resources', icon: 'resources.svg' },
-  { name: 'Plans', link: '/accounts/plans', icon: 'plans.svg' },
-  { name: 'Products', link: '/accounts/products', icon: 'products.svg' },
-  { name: 'Settings', link: '/accounts/settings', icon: 'settings.svg' },
-];
 
 const initialState: UserState = {
   user: null,
