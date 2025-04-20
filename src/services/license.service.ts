@@ -1,9 +1,9 @@
 import { fetchAPI } from '../utils/api';
 
-export const getLicenseByUser = async (user_email: string) => {
+export const getLicenseByUser = async (user_email: string, mode: string = 'current') => {
   try {
     return await fetchAPI(
-      `/subscriptions/available-licenses?user_email=${user_email}`,
+      `/subscriptions/licenses?user_email=${user_email}&mode=${mode}`,
       {
         method: 'GET',
         headers: {
