@@ -10,9 +10,9 @@ import {
 
 import Logo from './Logo';
 import { User } from '../types/User';
-import Avatar from './accounts/Avatar';
 import { RootState } from '../redux/store';
 import { hideHeader, setSelectedItem } from '../redux/userSlice';
+import Toolbar from './accounts/Toolbar';
 
 const HeaderBar: React.FC = () => {
   const dispatch = useDispatch();
@@ -93,7 +93,7 @@ const HeaderBar: React.FC = () => {
       {/* Login and Sign Up Buttons */}
       {user ? (
         <div className="flex items-center lg:w-auto w-full justify-end">
-          <Avatar />
+          <Toolbar />
         </div>
       ) : (
         <div className="hidden md:flex space-x-2 lg:space-x-6">

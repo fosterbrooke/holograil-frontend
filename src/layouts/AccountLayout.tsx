@@ -27,7 +27,9 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
       </div>
       <div className="flex flex-grow flex-shrink-1 basis-[1120px] bg-white w-full">
         <div className="lg:py-[89px] sm:py-[30px] py-4 lg:px-[76px] px-[32px] flex flex-col w-full max-w-[1120px] items-stretch flex-grow">
-          <Toolbar />
+          <div className="w-full flex justify-end lg:flex hidden">
+            <Toolbar />
+          </div>
           <div className="">
             {children} {/* Render child components here */}
           </div>
