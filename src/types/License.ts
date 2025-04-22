@@ -4,3 +4,8 @@ export interface License {
   expire_date: Date;
   device_number: string;
 }
+
+export enum LicenseTabStatus {
+  CURRENT='CURRENT',
+  PAST='PAST',
+}
