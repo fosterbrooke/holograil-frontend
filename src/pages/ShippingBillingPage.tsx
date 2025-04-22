@@ -151,7 +151,7 @@ const ShippingBillingPage: React.FC = () => {
           src="/big_logo.png"
           className="hidden lg:flex my-16 w-[348px] h-[60px]"
         />
-        <div className="w-full flex sm:space-x-[48px] lg:flex-row flex-col flex-col-reverse px-[8%] mb-12">
+        <div className="w-full flex sm:space-x-[48px] lg:flex-row flex-col px-[8%] mb-12 mt-4">
           {
             !isAllCartItemsLicense &&
             <div className="w-full lg:w-[70%] rounded-[10px] lg:px-0">
@@ -227,7 +227,7 @@ const ShippingBillingPage: React.FC = () => {
           }
           <div className="sm:mt-[54px] mt-16 flex flex-col flex-grow flex-shrink-1">
             <div className="w-full flex-grow flex-shrink-1 rounded-[10px] flex flex-col sm:space-y-6 space-y-2 bg-white shadow-custom-multiple py-8 px-[21px] items-center mb-16">
-              <div className={`w-full flex justify-between font-bold ${! isAllCartItemsLicense ? "" : "px-8"}`}>
+              <div className={`max-w-[420px] w-full flex justify-between font-bold ${! isAllCartItemsLicense ? "" : "px-8"}`}>
                 <div className="text-start text-primary font-bold sm:text-[30px] text-[16px]">
                   Items
                 </div>
@@ -236,7 +236,7 @@ const ShippingBillingPage: React.FC = () => {
                   onClick={() => history.back()}
                 >
                   <img width="16" height="16" src="https://img.icons8.com/?size=100&id=11511&format=png&color=000000" />
-                  <span>Back</span>
+                  <span className="text-[16px]">Back</span>
                 </button>
               </div>
               <hr className="max-w-[420px] w-full flex-shrink-1 text-primary" />
@@ -283,7 +283,7 @@ const ShippingBillingPage: React.FC = () => {
                 }
 
               </div>
-              <div className="sm:flex hidden max-w-[420px] w-full px-[16px] pt-[17px]">
+              <div className="flex max-w-[420px] w-full px-[16px] pt-[17px]">
                 <RoundButton
                   text="Checkout"
                   className="w-full rounded-[10px]"

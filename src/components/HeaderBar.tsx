@@ -5,11 +5,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   HeaderItem,
   headerItems as origin_headerItems,
-  accountHeaderItems,
 } from '../types/HeaderItem';
 
 import Logo from './Logo';
-import { User } from '../types/User';
 import { RootState } from '../redux/store';
 import { hideHeader, setSelectedItem } from '../redux/userSlice';
 import Toolbar from './accounts/Toolbar';
@@ -18,15 +16,15 @@ const HeaderBar: React.FC = () => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { accountHeaderItems, user } = useSelector(
+    (state: RootState) => state.user
+  );
 
-  const [headerItems, setHeaderItems] = useState(origin_headerItems);
+  const [headerItems, setHeaderItems] = useState(accountHeaderItems);
   const selectedItem = useSelector(
     (state: RootState) => state.user.selectedItem
   );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const user = useSelector(
-    (state: RootState) => state.user.user
-  ) as User | null;
 
   const handleItemClick = (item: HeaderItem) => {
     dispatch(setSelectedItem(item.name));
@@ -81,9 +79,8 @@ const HeaderBar: React.FC = () => {
           <div
             key={item.name}
             onClick={() => handleItemClick(item)}
-            className={`cursor-pointer text-center ${
-              selectedItem === item.name ? 'text-primary' : 'text-dark-gray'
-            }`}
+            className={`cursor-pointer text-center ${selectedItem === item.name ? 'text-primary' : 'text-dark-gray'
+              }`}
           >
             {item.name}
           </div>

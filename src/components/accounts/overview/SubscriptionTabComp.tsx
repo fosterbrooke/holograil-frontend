@@ -6,12 +6,10 @@ import { getLicenseByUser } from '../../../services/license.service';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { User } from '../../../types/User';
-import { License } from '../../../types/License';
+import { License, LicenseTabStatus } from '../../../types/License';
 import CopyComp from './CopyComp';
 import Spinner from '../../Spinner';
 import { setResourceTabActive, setResourceTabDisable } from '../../../redux/userSlice';
-
-type ActiveTab = 'current' | 'past';
 
 const SubscriptionTabs: React.FC = () => {
   const dispatch = useDispatch();
@@ -22,14 +20,14 @@ const SubscriptionTabs: React.FC = () => {
   ) as User | null;
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('current');
+  const [activeTab, setActiveTab] = useState<LicenseTabStatus>(LicenseTabStatus.CURRENT);
   const [fetchedLicenses, setFetchedLicenses] = useState<License[]>([]);
 
   useEffect(() => {
     fetchLicenses();
   }, [user]);
 
-  const fetchLicenses = async (tab: ActiveTab = activeTab) => {
+  const fetchLicenses = async (tab: LicenseTabStatus = LicenseTabStatus.CURRENT) => {
     if (user) {
       try {
         setIsLoading(true);
@@ -57,7 +55,7 @@ const SubscriptionTabs: React.FC = () => {
     }
   };
 
-  const handleTabChange = async (tab: ActiveTab) => {
+  const handleTabChange = async (tab: LicenseTabStatus) => {
     setActiveTab(tab);
     await fetchLicenses(tab);
   };
@@ -84,27 +82,27 @@ const SubscriptionTabs: React.FC = () => {
               />
             </div>
             <div className="lg:m-0 mt-[12px]">
-              <button onClick={() => handleTabChange('current')}>
+              <button onClick={() => handleTabChange(LicenseTabStatus.CURRENT)}>
                 <div
-                  className={`font-bold sm:text-[20px] text-[12px] ${activeTab === 'current' ? 'text-primary' : 'text-custom-gray2'}`}
+                  className={`font-bold sm:text-[20px] text-[12px] ${activeTab === LicenseTabStatus.CURRENT ? 'text-primary' : 'text-custom-gray2'}`}
                 >
                   Current
                 </div>
                 <div
-                  className={`sm:w-[130px] w-[80px] h-[2px] rounded-t-[2px] ${activeTab === 'current' ? 'bg-primary' : 'bg-custom-white'} sm:mt-[24px] mt-[8px]`}
+                  className={`sm:w-[130px] w-[80px] h-[2px] rounded-t-[2px] ${activeTab === LicenseTabStatus.CURRENT ? 'bg-primary' : 'bg-custom-white'} sm:mt-[24px] mt-[8px]`}
                 />
               </button>
               <button
-                onClick={() => handleTabChange('past')}
+                onClick={() => handleTabChange(LicenseTabStatus.PAST)}
                 className="ml-[10px]"
               >
                 <div
-                  className={`font-bold sm:text-[20px] text-[12px] ${activeTab === 'past' ? 'text-primary' : 'text-custom-gray2'}`}
+                  className={`font-bold sm:text-[20px] text-[12px] ${activeTab === LicenseTabStatus.PAST ? 'text-primary' : 'text-custom-gray2'}`}
                 >
                   Past
                 </div>
                 <div
-                  className={`sm:w-[130px] w-[80px] h-[2px] rounded-t-[2px] ${activeTab === 'past' ? 'bg-primary' : 'bg-custom-white'} sm:mt-[24px] mt-[8px]`}
+                  className={`sm:w-[130px] w-[80px] h-[2px] rounded-t-[2px] ${activeTab === LicenseTabStatus.PAST ? 'bg-primary' : 'bg-custom-white'} sm:mt-[24px] mt-[8px]`}
                 />
               </button>
               <div className="bg-custom-white sm:w-[542px] h-[2px] mt-[-2px]" />
@@ -116,9 +114,9 @@ const SubscriptionTabs: React.FC = () => {
             )}
             {!isLoading && fetchedLicenses.length > 0 && (
               <div className="w-full">
-                <div className="sm:mt-[31px] mt-4 lg:w-[842px] w-full">
-                  <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                    <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <div className="sm:mt-[31px] mt-4 lg:w-[842px] relative overflow-x-auto">
+                  <table className="w-full sm:text-sm text-[12px] text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                    <thead className="text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                       <tr>
                         <th scope="col" className="px-6 py-3">Device ID</th>
                         <th scope="col" className="px-6 py-3">Start Date</th>
@@ -134,7 +132,7 @@ const SubscriptionTabs: React.FC = () => {
                             <div className="flex items-center">
                               <img
                                 src="/accounts/overview/airplay.svg"
-                                className={`${activeTab === 'current' ? '' : 'grayscale'} sm:scale-80 scale-50`}
+                                className={`${activeTab === LicenseTabStatus.CURRENT ? '' : 'grayscale'} sm:scale-80 scale-50`}
                               />
                               <div className="font-bold">{license.device_number}</div>
                             </div>
@@ -153,7 +151,7 @@ const SubscriptionTabs: React.FC = () => {
                           </td>
                           <td className="px-6 py-4">
                             {
-                              activeTab === 'current' ?
+                              activeTab === LicenseTabStatus.CURRENT ?
                                 <span className="bg-green-100 text-green-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded-md dark:bg-green-900 dark:text-green-300">Active</span> :
                                 <span className="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded-sm dark:bg-red-900 dark:text-red-300">Expired</span>
                             }

@@ -1,6 +1,7 @@
+import { LicenseTabStatus } from '../types/License';
 import { fetchAPI } from '../utils/api';
 
-export const getLicenseByUser = async (user_email: string, mode: string = 'current') => {
+export const getLicenseByUser = async (user_email: string, mode: string = LicenseTabStatus.CURRENT) => {
   try {
     return await fetchAPI(
       `/subscriptions/licenses?user_email=${user_email}&mode=${mode}`,

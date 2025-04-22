@@ -1,3 +1,5 @@
+import { faCheck, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React, { useState } from 'react';
 
 interface CopyCompProps {
@@ -26,21 +28,9 @@ const CopyComp: React.FC<CopyCompProps> = ({ license, index }) => {
       onClick={() => handleCopy(license, index)}
     >
       {copiedIndex === index ? (
-        <img
-          className="sm: scale-100 scale-75"
-          src="/accounts/overview/check.png"
-          width="20"
-          height="20"
-          alt="copied"
-        />
+        <FontAwesomeIcon icon={faCheck} className="text-[#00AA00]" />
       ) : (
-        <img
-          className="sm: scale-100 scale-75"
-          src="/accounts/overview/copy.svg"
-          width="20"
-          height="20"
-          alt="copy"
-        />
+        <FontAwesomeIcon icon={faCopy} />
       )}
     </span>
   );
