@@ -10,7 +10,6 @@ import {
 
 import Logo from './Logo';
 import { User } from '../types/User';
-import Avatar from './accounts/Avatar';
 import { RootState } from '../redux/store';
 import { hideHeader, setSelectedItem } from '../redux/userSlice';
 import Toolbar from './accounts/Toolbar';

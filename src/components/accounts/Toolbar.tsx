@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { FaSearch } from 'react-icons/fa';
 import Avatar from './Avatar';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { hideHeader } from '../../redux/userSlice';
 import { getCartItemsCount } from '../../redux/cartSlice';
@@ -10,7 +9,6 @@ import { faBell, faCartShopping } from '@fortawesome/free-solid-svg-icons';
 
 const Toolbar: React.FC = () => {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const dispatch = useDispatch();
 
   const totalCount = useSelector(getCartItemsCount);
