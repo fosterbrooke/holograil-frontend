@@ -26,6 +26,11 @@ export default {
         'custom-pink': '#DB92D4', // Custom color 1
         'custom-purple': '#7E58FC',
         'custom-orange': '#FD9330', // Custom color 3
+        'gray-100': '#F7FAFC', // Lightest gray (default gray-100)
+        'gray-200': '#EDF2F7', // Light gray, used for backgrounds or subtle accents
+        'gray-300': '#E2E8F0', // Mid-light gray, used for borders or background elements
+        'gray-700': '#4A5568', // Dark gray, used for text or borders
+        'gray-50': '#F9FAFB', // Very light gray, used for subtle backgrounds
       },
       fontFamily: {
         inter: ['Inter', ...defaultTheme.fontFamily.sans],
