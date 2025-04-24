@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import RoundButton from '../RoundButton';
 import SubscriptionTabs from './overview/SubscriptionTabComp';
 
-const AccountOverview: React.FC = () => {
+const UserOverview: React.FC = () => {
   const navigate = useNavigate();
 
   const handleAddSubscription = () => {
@@ -32,4 +32,4 @@ const AccountOverview: React.FC = () => {
   );
 };
 
-export default AccountOverview;
+export default UserOverview;

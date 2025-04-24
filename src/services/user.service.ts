@@ -61,16 +61,12 @@ export const registerUser = async (user: UserRegister, recaptchaToken: string) =
   }
 };
 
-export const getUserByEmail = async (email: string) => {
+export const getAllUsersByRole = async (role: string = 'user') => {
   try {
     const response = await fetchAPI(
-      `/users?email=${encodeURIComponent(email)}`,
+      `/users?role=${role}`,
       {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          accept: 'application/json',
-        },
       }
     );
 
@@ -79,7 +75,7 @@ export const getUserByEmail = async (email: string) => {
     console.error('Error getting a user: ', error);
     throw error;
   }
-};
+}
 
 export const verifyEmail = async (token: string): Promise<void> => {
   return await fetchAPI(`/users/verify-email/${token}`, {
