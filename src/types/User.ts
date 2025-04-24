@@ -20,6 +20,7 @@ export interface UserResponse {
   password: string;
   avatar_url: string;
   is_email_verified: boolean;
+  role: string;
 }
 
 export interface LoginResponse {
