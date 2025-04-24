@@ -18,7 +18,7 @@ const Accounts: React.FC = () => {
   const selectedSettingsSubItem = useSelector(
     (state: RootState) => state.user.selectedSettingsSubItem
   );
-  const { role } = useSelector((state: RootState) => state.user.user);
+  const { user } = useSelector((state: RootState) => state.user);
   const [isModalOpen, setIsModalOpen] = useState(true);
 
   const handleCloseModal = () => {
@@ -36,7 +36,7 @@ const Accounts: React.FC = () => {
     >
       <Routes>
         <Route path="/" element={<div />} />
-        <Route path="overview" element={role === 'admin' ? <AdminDashboard /> : <UserOverview />} />
+        <Route path="overview" element={user?.role === 'admin' ? <AdminDashboard /> : <UserOverview />} />
         <Route path="resources" element={<AccountResources />} />
         <Route path="plans" element={<AccountPlans />} />
         <Route path="products" element={<AccountProducts />} />
