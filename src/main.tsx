@@ -12,6 +12,7 @@ import '@fontsource/poppins/700.css';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { BrowserRouter as Router } from 'react-router-dom';
 import ReactGA from 'react-ga4';
+import { ToastContainer } from 'react-toastify';
 
 ReactGA.initialize(import.meta.env.VITE_GTAG_ID);
 
@@ -32,6 +33,7 @@ root.render(
       </Router>
       <SpeedInsights />
     </Provider>
+    <ToastContainer />
   </React.StrictMode>
 );
 
