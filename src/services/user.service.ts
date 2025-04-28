@@ -77,6 +77,35 @@ export const getAllUsersByRole = async (role: string = 'user') => {
   }
 }
 
+export const getAvailableEmailsByQuery = async (query: string) => {
+  try {
+    const response = await fetchAPI(
+      `/users/email?query=${query}`,
+      {
+        method: 'GET',
+      }
+    );
+
+    return response;
+  } catch (error) {
+    console.error('Error getting a user: ', error);
+    throw error;
+  }
+}
+
+export const exportUserDataAsCSV = async () => {
+  try {
+    const endpoint = `${import.meta.env.VITE_APP_BACKEND_URL}/users/export`;
+
+    return await fetch(endpoint, {
+      method: 'GET',
+    });
+  } catch (error) {
+    console.error('Error while exporting a user: ', error);
+    throw error;
+  }
+}
+
 export const verifyEmail = async (token: string): Promise<void> => {
   return await fetchAPI(`/users/verify-email/${token}`, {
     method: 'GET',
