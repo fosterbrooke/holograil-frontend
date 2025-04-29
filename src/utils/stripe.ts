@@ -12,10 +12,21 @@ interface LicensePurchaseItem {
   quantity: number;
 }
 
-interface PurchaseRequestBody {
+interface ShippingAddress {
+  name: string;
+  email: string;
+  address: string;
+  city: string;
+  state?: string;
+  zip: string;
+  country: string;
+}
+
+export interface PurchaseRequestBody {
   email: string;
   payment_method_id?: string;
   shipping_fee: number;
+  shipping_info?: ShippingAddress;
   products: LicensePurchaseItem[];
 }
 

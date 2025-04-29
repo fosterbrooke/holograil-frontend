@@ -9,9 +9,11 @@ import LicenseEdit from '../components/accounts/overview/modals/LicenseEdit';
 import { AdminDashboardTabStatus } from '../types/Tab';
 import { AdminLicenseData } from '../types/License';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFileExport, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faDownload, faFileExport, faPlus } from '@fortawesome/free-solid-svg-icons';
 import LicenseGenerate from '../components/accounts/overview/modals/LicenseGenerate';
 import { toast } from 'react-toastify';
+import { Invoice } from '../types/Invoice';
+import { getAllInvoices } from '../services/invoice.service';
 
 const pageSize = 10;
 
@@ -42,7 +44,7 @@ const formatDate = (dateString: string) => {
 const AdminDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminDashboardTabStatus>(AdminDashboardTabStatus.LICENSES);
   const [currentPage, setCurrentPage] = useState(1);
-  const [data, setData] = useState<UserData[] | AdminLicenseData[]>([]);
+  const [data, setData] = useState<UserData[] | AdminLicenseData[] | Invoice[]>([]);
   const [columns, setColumns] = useState<{ header: string; accessor: string }[]>([]);
   const [loading, setLoading] = useState(false);
   const user = useSelector((state: RootState) => state.user.user);
@@ -56,8 +58,9 @@ const AdminDashboard: React.FC = () => {
   const currentData = data.slice(startIndex, startIndex + pageSize);
 
   useEffect(() => {
-    fetchDataByTab(activeTab);
     setCurrentPage(1); // reset pagination when switching tabs
+    setData([]);
+    fetchDataByTab(activeTab);
   }, [activeTab]);
 
   const fetchDataByTab = async (tab: AdminDashboardTabStatus) => {
@@ -103,11 +106,25 @@ const AdminDashboard: React.FC = () => {
             response = [];
           }
           break;
+        case AdminDashboardTabStatus.INVOICES:
+          response = await getAllInvoices();
+
+          response = response.map((invoice: Invoice, idx: number) => {
+            return {
+              ...invoice,
+              created_at: formatDate(invoice.created_at)
+            };
+          });
+
+          setColumns([
+            { header: 'No', accessor: 'no' },
+            { header: 'Email', accessor: 'email' },
+            { header: 'Created At', accessor: 'created_at' }
+          ]);
+          break;
         default:
           response = [];
       }
-
-      console.log(response);
 
       setData(response);
     } catch (error) {
@@ -159,6 +176,10 @@ const AdminDashboard: React.FC = () => {
     }
   }
 
+  const handleDownload = () => {
+
+  }
+
   return (
     <div>
       <Tabs
@@ -166,6 +187,7 @@ const AdminDashboard: React.FC = () => {
           { label: 'Users', value: AdminDashboardTabStatus.USERS },
           { label: 'Licenses', value: AdminDashboardTabStatus.LICENSES },
           { label: 'Invoices', value: AdminDashboardTabStatus.INVOICES },
+          { label: 'Orders', value: AdminDashboardTabStatus.ORDERS },
         ]}
         activeTab={activeTab}
         onChange={setActiveTab}
@@ -254,6 +276,26 @@ const AdminDashboard: React.FC = () => {
                               setEditOpen(true);
                             }}
                           >Edit</button>
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  else if (activeTab === AdminDashboardTabStatus.INVOICES) {
+                    const invoiceRow = row as Invoice;
+
+                    return (
+                      <tr key={i} className="bg-white border-b border-gray-200 hover:bg-gray-50">
+                        <td className="px-6 py-4">{i + 1}</td>
+                        <td className="px-6 py-4">{invoiceRow.email}</td>
+                        <td className="px-6 py-4">{invoiceRow.created_at}</td>
+                        <td className="px-6 py-4">
+                          <button
+                            type="button"
+                            onClick={handleDownload}
+                          >
+                            <FontAwesomeIcon icon={faDownload} />
+                          </button>
                         </td>
                       </tr>
                     );
