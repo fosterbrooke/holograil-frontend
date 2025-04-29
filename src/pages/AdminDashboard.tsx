@@ -109,7 +109,7 @@ const AdminDashboard: React.FC = () => {
         case AdminDashboardTabStatus.INVOICES:
           response = await getAllInvoices();
 
-          response = response.map((invoice: Invoice, idx: number) => {
+          response = response.map((invoice: Invoice) => {
             return {
               ...invoice,
               created_at: formatDate(invoice.created_at)
