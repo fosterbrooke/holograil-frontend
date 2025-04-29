@@ -16,3 +16,16 @@ export const getInvoicesByUser = async (user_id: string) => {
     console.error('Error fetching available invoice', error);
   }
 };
+
+export const getAllInvoices = async () => {
+  try {
+    return await fetchAPI(
+      `/invoice/admin/all`,
+      {
+        method: 'GET',
+      }
+    );
+  } catch (error) {
+    console.error('Error fetching available invoice', error);
+  }
+};

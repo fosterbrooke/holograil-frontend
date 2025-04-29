@@ -7,7 +7,7 @@ import RoundButton from '../components/RoundButton';
 import { getAllItemsLicense, removeItem, setShippingFee } from '../redux/cartSlice';
 import { CartItem } from '../types/Cart';
 import { RootState } from '../redux/store';
-import handlePurchase from '../utils/stripe';
+import handlePurchase, { PurchaseRequestBody } from '../utils/stripe';
 import { useTermsModal } from '../components/terms-and-conditions/TermsModalContext';
 import TermsCheckModal from '../components/terms-and-conditions/TermsCheckModal';
 import { getShippingFee } from '../services/shipping.service';
@@ -97,14 +97,22 @@ const ShippingBillingPage: React.FC = () => {
   const handleConfirmTerm = async () => {
     if (user) {
       try {
-        await handlePurchase('one-payment', {
+        const body: PurchaseRequestBody = {
           email: user.email,
           shipping_fee: shipping_fee,
           products: cart_items.map(item => ({
             price_id: item.stripe_price_id,
             quantity: item.quantity,
           })),
-        });
+        }
+
+        if (! isAllCartItemsLicense) {
+          body.shipping_info = {
+            name, email, address, city, state, zip, country,
+          };
+        }
+
+        await handlePurchase('one-payment', body);
       } catch (err) {
         console.error('Error processing payment:', err);
         alert('An error occurred. Please try again.');

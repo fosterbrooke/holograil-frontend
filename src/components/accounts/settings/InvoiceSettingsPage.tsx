@@ -49,7 +49,6 @@ const InvoiceSettingsPage: React.FC = () => {
         })
       });
 
-      console.log(response);
       const blob = await response.blob();  // Get the PDF as a blob
       const pdfUrl = window.URL.createObjectURL(blob);  // Create a URL for the blob
 
