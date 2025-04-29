@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import countries from 'i18n-iso-countries';
+import enLocale from 'i18n-iso-countries/langs/en.json';
+
+countries.registerLocale(enLocale); // You must register the locale before using it
 
 import ProductItem from '../components/accounts/products/ProductItem';
 import RoundButton from '../components/RoundButton';
@@ -12,6 +16,7 @@ import { useTermsModal } from '../components/terms-and-conditions/TermsModalCont
 import TermsCheckModal from '../components/terms-and-conditions/TermsCheckModal';
 import { getShippingFee } from '../services/shipping.service';
 import Spinner from '../components/Spinner';
+import ShippingSelect from '../components/shipping/Select';
 
 interface BillingInfoItemProps {
   label: string;
@@ -50,6 +55,8 @@ const BillingInfoItem: React.FC<BillingInfoItemProps> = ({
     </div>
   );
 };
+
+const countryList = Object.values(countries.getNames('en', { select: 'official' }));
 
 const ShippingBillingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -106,7 +113,7 @@ const ShippingBillingPage: React.FC = () => {
           })),
         }
 
-        if (! isAllCartItemsLicense) {
+        if (!isAllCartItemsLicense) {
           body.shipping_info = {
             name, email, address, city, state, zip, country,
           };
@@ -224,18 +231,27 @@ const ShippingBillingPage: React.FC = () => {
                   </div>
                 </div>
                 <hr className=" border-custom-white border" />
-                <BillingInfoItem
-                  label="Country"
-                  value={country}
-                  readOnly={isAllCartItemsLicense}
-                  onChange={(e) => setCountry(e.target.value)}
-                />
+                <div
+                  className={`sm:py-[18px] py-2 flex items-center sm:px-[32px] px-[24px] space-x-[24px]`}
+                >
+                  <label
+                    htmlFor="Country"
+                    className="sm:w-[120px] w-[60px] sm:text-[24px] text-[12px] font-semibold text-right"
+                  >
+                    Country
+                  </label>
+                  <ShippingSelect
+                    value={country}
+                    data={countryList}
+                    onChange={(e) => setCountry(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
           }
           <div className="sm:mt-[54px] mt-16 flex flex-col flex-grow flex-shrink-1">
             <div className="w-full flex-grow flex-shrink-1 rounded-[10px] flex flex-col sm:space-y-6 space-y-2 bg-white shadow-custom-multiple py-8 px-[21px] items-center mb-16">
-              <div className={`max-w-[420px] w-full flex justify-between font-bold ${! isAllCartItemsLicense ? "" : "px-8"}`}>
+              <div className={`max-w-[420px] w-full flex justify-between font-bold ${!isAllCartItemsLicense ? "" : "px-8"}`}>
                 <div className="text-start text-primary font-bold sm:text-[30px] text-[16px]">
                   Items
                 </div>
