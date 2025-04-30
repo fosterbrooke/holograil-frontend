@@ -9,14 +9,15 @@ import Spinner from '../../../Spinner';
 interface LicenseEditProps {
     open: boolean;
     onClose: () => void;
-    orderData: Order | undefined
+    orderData: Order | undefined;
+    fetchData: () => Promise<void>;
 }
 
-const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => {
+const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose, fetchData }) => {
     if (!orderData) return null;
 
     const getTrackStatus = (status: string) => {
-        if (status.toLocaleLowerCase() === "pending")
+        if (status.toLowerCase() === "pending")
             return false;
         return true;
     }
@@ -24,12 +25,19 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
     const [isStatusSelectOpen, setStatusSelectOpen] = useState<boolean>(false);
     const [isUpdateDoing, setUpdateDoing] = useState<boolean>(false);
     const [status, setStatusValue] = useState<string>(orderData.status);
-    const [trackNum, setTrackNum] = useState<string>('');
+    const [trackNum, setTrackNum] = useState<string>(orderData.track_num);
 
     useEffect(() => {
         setStatusSelectOpen(false);
         setUpdateDoing(false);
-    }, [])
+    }, []);
+
+    useEffect(() => {
+        setStatusValue(orderData.status);
+        setTrackNum(orderData.track_num);
+    }, [orderData]);
+
+    console.log(status);
 
     const handleUpdate = async () => {
         // if (orderData.status === status.toLocaleLowerCase()) {
@@ -44,6 +52,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                 track_num: trackNum
             }
             await setOrderStatus(orderData._id, body);
+            await fetchData();
             toast.success("Status updated successfully");
         } catch (err) {
             console.log('Error while updating order status', err);
@@ -177,6 +186,26 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                                     className="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
                             </div>
                         </div>
+                        <div className="font-bold mt-6 mb-2">Product Information</div>
+                        <hr className="h-px my-4 bg-gray-300 border-0 dark:bg-gray-700"></hr>
+                        <div className="relative overflow-x-auto">
+                            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                                <thead className="text-xs text-gray-700 uppercase bg-blue-50 dark:bg-gray-700 dark:text-gray-400">
+                                    <tr>
+                                        <th scope="col" className="px-6 py-3">Product name</th>
+                                        <th scope="col" className="px-6 py-3">Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {orderData.products.map((product, idx) => 
+                                        <tr key={`product${idx}`} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
+                                            <td className="px-6 py-4">{product.name}</td>
+                                            <td className="px-6 py-4">{product.quantity}</td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                         <div className="font-bold mt-6 mb-2">Tracking Information</div>
                         <hr className="h-px my-4 bg-gray-300 border-0 dark:bg-gray-700"></hr>
                         <div className="flex">
@@ -195,7 +224,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                                     className={`absolute z-10 bg-white divide-y divide-gray-100 rounded-lg shadow-sm w-44 dark:bg-gray-700`}
                                 >
                                     <ul className="py-2 text-sm text-gray-700 dark:text-gray-200">
-                                        {["Pending", "Processing", "Delivered"].map((value, idx) => <li key={idx}>
+                                        {["Pending", "Processing", "Delivered"].map((value, idx) => <li key={`status${idx}`}>
                                             <span
                                                 className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white hover:cursor-pointer"
                                                 onClick={() => {
@@ -214,7 +243,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                                     placeholder="Tracking number"
                                     readOnly={!getTrackStatus(status)}
                                     onChange={(e) => setTrackNum(e.target.value)}
-                                    value={orderData.track_num}
+                                    value={trackNum}
                                 />
                             </div>
                         </div>
