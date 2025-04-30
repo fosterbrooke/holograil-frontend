@@ -1,11 +1,14 @@
 import React from 'react';
 import NumberShow from './NumberShow';
 import RoundButton from './RoundButton';
+import { useNavigate } from 'react-router-dom';
 
 const GetMoreSlide: React.FC = () => {
   const active_users_number = 15890;
   const total_download_number = 1980;
   const customers_number = 600;
+
+  const navigate = useNavigate();
 
   const handleGetStartedButton = () => {
     const target = document.getElementById('chooseplanslide');
@@ -55,6 +58,7 @@ const GetMoreSlide: React.FC = () => {
               text="Contact Us"
               isMain={false}
               className="rounded-[7px]"
+              onClick={() => navigate("/contact-us")}
             />
           </div>
           <div className="mt-[79px] flex w-full lg:justify-normal justify-center sm:space-x-[64px] space-x-[20px] py-[8.5px]">
