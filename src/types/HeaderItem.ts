@@ -10,6 +10,7 @@ export const headerItems: HeaderItem[] = [
   { name: 'Case Study', link: '/case-study' },
   { name: 'Pricing', link: '/pricing' },
   { name: 'Accessories', link: '/accessories' },
+  { name: 'Contact Us', link: '/contact-us' },
 ];
 
 export const accountHeaderItems: HeaderItem[] = [
