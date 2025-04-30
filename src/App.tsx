@@ -30,6 +30,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import ForgotPassword from './pages/ForgotPassword';
 import NewPassword from './pages/NewPassword';
 import CheckoutSuccess from './pages/CheckoutSuccess';
+import ContactUs from './pages/ContactUs';
 
 const stripePromise = loadStripe(
   'pk_test_51PyVRxJlIvt55eMlCZ4wz4ynhzzVKe9ggwGEhnDRlFU8lebqLnHvfMIvqZlDo8h4x650U3GgcuHHfcsCk0jxz4Cv006op5Ltks'
@@ -132,6 +133,7 @@ const AppWrapper: React.FC = () => {
           <Route path="/case-study" element={<CaseStudy />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/accessories" element={<Accessories />} />
+          <Route path="/contact-us" element={<ContactUs />} />
 
           {/* Catch-all route for 404 Not Found */}
           <Route path="*" element={<Navigate to="/404" replace />} />
