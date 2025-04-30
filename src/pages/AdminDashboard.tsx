@@ -14,6 +14,9 @@ import LicenseGenerate from '../components/accounts/overview/modals/LicenseGener
 import { toast } from 'react-toastify';
 import { Invoice } from '../types/Invoice';
 import { getAllInvoices } from '../services/invoice.service';
+import { getAllOrders } from '../services/order.service';
+import { Order } from '../types/Order';
+import OrderView from '../components/accounts/overview/modals/OrderView';
 
 const pageSize = 10;
 
@@ -51,8 +54,10 @@ const AdminDashboard: React.FC = () => {
 
   const [isEditOpen, setEditOpen] = useState<boolean>(false);
   const [isLicenseGenOpen, setLicenseGenOpen] = useState<boolean>(false);
-  const [selectedData, setSelectedData] = useState<AdminLicenseData>();
+  const [selectedData, setSelectedData] = useState<AdminLicenseData | Order>();
   const [isGenDoing, setGenDoing] = useState<boolean>(false);
+  const [isOrderViewOpen, setOrderViewOpen] = useState<boolean>(false);
+
 
   const startIndex = (currentPage - 1) * pageSize;
   const currentData = data.slice(startIndex, startIndex + pageSize);
@@ -120,6 +125,23 @@ const AdminDashboard: React.FC = () => {
             { header: 'No', accessor: 'no' },
             { header: 'Email', accessor: 'email' },
             { header: 'Created At', accessor: 'created_at' }
+          ]);
+          break;
+        case AdminDashboardTabStatus.ORDERS:
+          response = await getAllOrders();
+
+          response = response.map((invoice: Invoice) => {
+            return {
+              ...invoice,
+              created_at: formatDate(invoice.created_at)
+            };
+          });
+
+          setColumns([
+            { header: 'No', accessor: 'no' },
+            { header: 'Email', accessor: 'email' },
+            { header: 'Created At', accessor: 'created_at' },
+            { header: 'Status', accessor: 'status' }
           ]);
           break;
         default:
@@ -301,6 +323,41 @@ const AdminDashboard: React.FC = () => {
                     );
                   }
 
+                  else if (activeTab === AdminDashboardTabStatus.ORDERS) {
+                    const orderRow = row as Order;
+
+                    return (
+                      <tr key={i} className="bg-white border-b border-gray-200 hover:bg-gray-50">
+                        <td className="px-6 py-4">{i + 1}</td>
+                        <td className="px-6 py-4">{orderRow.email}</td>
+                        <td className="px-6 py-4">{orderRow.created_at}</td>
+                        <td className="px-6 py-4">
+                          {
+                            orderRow.status === "pending" &&
+                            <span className="text-sm font-medium me-2 px-2.5 py-0.5 rounded-md bg-yellow-100 text-yellow-800">{orderRow.status}</span>
+                          }
+                          {
+                            orderRow.status === "processing" &&
+                            <span className="text-sm font-medium me-2 px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800">{orderRow.status}</span>
+                          }
+                          {
+                            orderRow.status === "delivered" &&
+                            <span className="text-sm font-medium me-2 px-2.5 py-0.5 rounded-md bg-green-100 text-green-800">{orderRow.status}</span>
+                          }
+                        </td>
+                        <td className="px-6 py-4">
+                          <button
+                            className="text-blue-600 hover:underline"
+                            onClick={() => {
+                              setSelectedData(orderRow);
+                              setOrderViewOpen(true);
+                            }}
+                          >Edit</button>
+                        </td>
+                      </tr>
+                    );
+                  }
+
                   return null;
                 })
               )}
@@ -319,7 +376,7 @@ const AdminDashboard: React.FC = () => {
       <LicenseEdit
         open={isEditOpen}
         onClose={() => setEditOpen(false)}
-        licenseData={selectedData}
+        licenseData={selectedData as AdminLicenseData}
         fetchData={() => fetchDataByTab(activeTab)}
       />
       <LicenseGenerate
@@ -327,6 +384,11 @@ const AdminDashboard: React.FC = () => {
         isDoing={isGenDoing}
         onClose={() => setLicenseGenOpen(false)}
         onGenerate={(email, mode) => handleGenerate(email, mode)}
+      />
+      <OrderView
+        open={isOrderViewOpen}
+        onClose={() => setOrderViewOpen(false)}
+        orderData={selectedData as Order}
       />
     </div>
   );
