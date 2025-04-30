@@ -20,6 +20,7 @@ export interface Order {
     shipping_info: ShippingAddress;
     created_at: string;
     invoice_url: string;
+    track_num: string;
     products: OrderProduct[];
 }
 
