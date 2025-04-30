@@ -389,6 +389,7 @@ const AdminDashboard: React.FC = () => {
         open={isOrderViewOpen}
         onClose={() => setOrderViewOpen(false)}
         orderData={selectedData as Order}
+        fetchData={() => fetchDataByTab(activeTab)}
       />
     </div>
   );
