@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Order } from '../../../../types/Order';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCalendar } from '@fortawesome/free-solid-svg-icons';
@@ -25,6 +25,11 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
     const [isUpdateDoing, setUpdateDoing] = useState<boolean>(false);
     const [status, setStatusValue] = useState<string>(orderData.status);
     const [trackNum, setTrackNum] = useState<string>('');
+
+    useEffect(() => {
+        setStatusSelectOpen(false);
+        setUpdateDoing(false);
+    }, [])
 
     const handleUpdate = async () => {
         // if (orderData.status === status.toLocaleLowerCase()) {
@@ -79,7 +84,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                                         </svg>
                                     </div>
                                     <input
-                                        defaultValue={orderData.email}
+                                        value={orderData.email}
                                         type="text"
                                         id="owner"
                                         className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
@@ -93,7 +98,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                                         <FontAwesomeIcon icon={faCalendar} />
                                     </div>
                                     <input
-                                        defaultValue={orderData.created_at}
+                                        value={orderData.created_at}
                                         type="text"
                                         id="created_at"
                                         className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -106,7 +111,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                             <div className="col-span-1 sm:col-span-1">
                                 <label htmlFor="name" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
                                 <input
-                                    defaultValue={orderData.shipping_info.name}
+                                    value={orderData.shipping_info.name}
                                     type="text"
                                     id="name"
                                     className="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -121,7 +126,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                                         </svg>
                                     </div>
                                     <input
-                                        defaultValue={orderData.shipping_info.email}
+                                        value={orderData.shipping_info.email}
                                         type="text"
                                         id="email"
                                         className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -132,7 +137,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                             <div className="col-span-1 sm:col-span-1">
                                 <label htmlFor="city" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">City</label>
                                 <input
-                                    defaultValue={orderData.shipping_info.city}
+                                    value={orderData.shipping_info.city}
                                     type="text"
                                     id="city"
                                     className="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -140,7 +145,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                             <div className="col-span-1 sm:col-span-1">
                                 <label htmlFor="state" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">State</label>
                                 <input
-                                    defaultValue={orderData.shipping_info.state}
+                                    value={orderData.shipping_info.state}
                                     type="text"
                                     id="state"
                                     className="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -148,7 +153,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                             <div className="col-span-1 sm:col-span-1">
                                 <label htmlFor="zip" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Zip</label>
                                 <input
-                                    defaultValue={orderData.shipping_info.zip}
+                                    value={orderData.shipping_info.zip}
                                     type="text"
                                     id="zip"
                                     className="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -158,7 +163,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                             <div className="col-span-1 sm:col-span-1">
                                 <label htmlFor="address" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Address</label>
                                 <input
-                                    defaultValue={orderData.shipping_info.address}
+                                    value={orderData.shipping_info.address}
                                     type="text"
                                     id="address"
                                     className="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -166,7 +171,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                             <div className="col-span-1 sm:col-span-1">
                                 <label htmlFor="country" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Country</label>
                                 <input
-                                    defaultValue={orderData.shipping_info.country}
+                                    value={orderData.shipping_info.country}
                                     type="text"
                                     id="country"
                                     className="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readOnly />
@@ -209,6 +214,7 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose }) => 
                                     placeholder="Tracking number"
                                     readOnly={!getTrackStatus(status)}
                                     onChange={(e) => setTrackNum(e.target.value)}
+                                    value={orderData.track_num}
                                 />
                             </div>
                         </div>
