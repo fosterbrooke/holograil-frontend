@@ -4,3 +4,9 @@ export enum AdminDashboardTabStatus {
     INVOICES = 'INVOICES',
     ORDERS = 'ORDERS',
 }
+
+export interface TabItem {
+    label: string;
+    path: string;
+    value: string;
+}
