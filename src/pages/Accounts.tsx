@@ -10,7 +10,7 @@ import { showHeader } from '../redux/userSlice';
 import { RootState } from '../redux/store';
 import { convertToSlug } from '../utils/urlNormalization';
 import UserOverview from '../components/accounts/AccountOverview';
-import AdminDashboard from './AdminDashboard';
+import AdminDashboard from './admin/AdminDashboard';
 
 const Accounts: React.FC = () => {
   const navigate = useNavigate();
@@ -36,7 +36,7 @@ const Accounts: React.FC = () => {
     >
       <Routes>
         <Route path="/" element={<div />} />
-        <Route path="overview" element={user?.role === 'admin' ? <AdminDashboard /> : <UserOverview />} />
+        <Route path="overview/*" element={user?.role === 'admin' ? <AdminDashboard /> : <UserOverview />} />
         <Route path="resources" element={<AccountResources />} />
         <Route path="plans" element={<AccountPlans />} />
         <Route path="products" element={<AccountProducts />} />

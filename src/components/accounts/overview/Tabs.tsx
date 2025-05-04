@@ -1,24 +1,25 @@
 import React from 'react';
-import { AdminDashboardTabStatus } from '../../../types/Tab';
-
-interface TabItem {
-  label: string;
-  value: string;
-}
+import { TabItem } from '../../../types/Tab';
+import { useNavigate } from 'react-router-dom';
 
 interface TabsProps {
   tabs: TabItem[];
   activeTab: string;
-  onChange: (value: AdminDashboardTabStatus) => void;
+  onChange: (value: TabItem) => void;
 }
 
 const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange }) => {
+  const navigate = useNavigate();
+
   return (
     <div className="flex">
       {tabs.map((tab) => (
         <button
           key={tab.value}
-          onClick={() => onChange(tab.value as AdminDashboardTabStatus)}
+          onClick={() => {
+            onChange(tab);
+            navigate(tab.path);
+          }}
           className="mr-[10px] last:mr-0"
         >
           <div
