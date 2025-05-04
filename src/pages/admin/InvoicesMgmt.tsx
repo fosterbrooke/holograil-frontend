@@ -11,9 +11,12 @@ const pageSize = 10;
 
 const InvoicesMgmt: React.FC = () => {
     const [loading, setLoading] = useState(false);
+    const [fromDate, setFromDate] = useState<string>('');
+    const [toDate, setToDate] = useState<string>('');
 
     const [currentPage, setCurrentPage] = useState(1);
     const [columns, setColumns] = useState<{ header: string; accessor: string }[]>([]);
+    const [initialData, setInitialData] = useState<Invoice[]>([]);
     const [data, setData] = useState<Invoice[]>([]);
 
     const startIndex = (currentPage - 1) * pageSize;
@@ -24,6 +27,27 @@ const InvoicesMgmt: React.FC = () => {
         setData([]);
         fetchData();
     }, []);
+
+    useEffect(() => {
+        filterData();
+    }, [fromDate, toDate, initialData]);
+
+    const filterData = () => {
+        if (!fromDate && !toDate) {
+            setData(initialData);
+            return;
+        }
+
+        const filtered = initialData.filter((invoice) => {
+            const invoiceDate = new Date(invoice.created_at).toISOString().split('T')[0];
+            const from = fromDate || '0000-01-01';
+            const to = toDate || '9999-12-31';
+            return invoiceDate >= from && invoiceDate <= to;
+        });
+
+        setData(filtered);
+        setCurrentPage(1);
+    };
 
     const fetchData = async () => {
         setLoading(true);
@@ -42,10 +66,12 @@ const InvoicesMgmt: React.FC = () => {
                 { header: 'Email', accessor: 'email' },
                 { header: 'Created At', accessor: 'created_at' }
             ]);
+            setInitialData(response);
             setData(response);
         } catch (error) {
             console.error("Error fetching data:", error);
             toast.error("Error fetching data");
+            setInitialData([]);
             setData([]);
         } finally {
             setLoading(false);
@@ -58,7 +84,26 @@ const InvoicesMgmt: React.FC = () => {
 
     return (
         <div className="w-full mt-4">
-            <div className="relative overflow-x-auto sm:rounded-lg mt-2">
+            <div className="flex items-center gap-x-4">
+                <input
+                    type="date"
+                    className="w-40 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-2 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    placeholder="Select date"
+                    value={fromDate}
+                    onChange={(e) => {
+                        setFromDate(e.target.value);
+                    }}
+                />
+                <span>-</span>
+                <input
+                    type="date"
+                    value={toDate}
+                    onChange={(e) => {
+                        setToDate(e.target.value);
+                    }}
+                    className="w-40 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-2 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select date" />
+            </div>
+            <div className="relative overflow-x-auto sm:rounded-lg mt-4">
                 <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                     <thead className="text-xs text-gray-700 uppercase bg-gray-50">
                         <tr>
@@ -108,7 +153,7 @@ const InvoicesMgmt: React.FC = () => {
                     onPageChange={setCurrentPage}
                 />
             </div>
-        </div>
+        </div >
     );
 };
 
