@@ -21,8 +21,8 @@ const Footer: React.FC = () => {
     {
       // iconClass: <IoIosMail size={30} />,
       imgUrl: '/Letter.png',
-      label: 'hello@thegrail.com',
-      link: 'mailto:hello@thegrail.com',
+      label: 'support@thegrail.com',
+      link: 'mailto:support@thegrail.com',
     },
     {
       // iconClass: <AiFillInstagram size={30} />,
