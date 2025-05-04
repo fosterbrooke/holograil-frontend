@@ -14,15 +14,15 @@ const Footer: React.FC = () => {
     },
     {
       // iconClass: <FaPhoneAlt size={30} />,
-      imgUrl: '/Phone.png',
+      imgUrl: '/whatsapp.png',
       label: '+65 9187 2817',
-      link: 'tel:+6591872817',
+      link: 'https://wa.me/6591872817?text=Hello%20Support%2C%20I%20need%20help%20with%20my%20subscription.',
     },
     {
       // iconClass: <IoIosMail size={30} />,
       imgUrl: '/Letter.png',
-      label: 'hello@thegrail.com',
-      link: 'mailto:hello@thegrail.com',
+      label: 'support@thegrail.com',
+      link: 'mailto:support@thegrail.com',
     },
     {
       // iconClass: <AiFillInstagram size={30} />,
