@@ -27,11 +27,11 @@ const AdminDashboard: React.FC = () => {
       />
       
       <Routes>
+        <Route path="/" element={<Navigate to="/accounts/overview/users" replace/>} />
         <Route path="/users" element={<UsersMgmt />} />
         <Route path="/licenses" element={<LicensesMgmt />} />
         <Route path="/invoices" element={<InvoicesMgmt />} />
         <Route path="/orders" element={<OrdersMgmt />} />
-        <Route path="" element={<Navigate to="/users" />} />
       </Routes>
     </div>
   );
