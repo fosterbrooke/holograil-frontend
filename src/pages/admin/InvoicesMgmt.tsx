@@ -78,8 +78,39 @@ const InvoicesMgmt: React.FC = () => {
         }
     }
 
-    const handleDownload = () => {
+    const handleDownload = async (receiptUrl: string) => {
+        const endpoint = `${import.meta.env.VITE_APP_BACKEND_URL}/invoice/generate-receipt-pdf`;
+        toast.info("Invoice is downloading now...")
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    accept: 'application/json',
+                },
+                body: JSON.stringify({
+                    receipt_url: receiptUrl,
+                })
+            });
 
+            const blob = await response.blob();  // Get the PDF as a blob
+            const pdfUrl = window.URL.createObjectURL(blob);  // Create a URL for the blob
+
+            const link = document.createElement('a');
+            link.href = pdfUrl;
+            link.download = 'receipt.pdf';
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up
+            link.remove();
+            window.URL.revokeObjectURL(pdfUrl);
+
+            toast.success("Invoice downloaded successfully");
+        } catch (error) {
+            console.error('Error fetching PDF:', error);
+            toast.error('Fetching error for the invoice downloading');
+        }
     }
 
     return (
@@ -134,7 +165,7 @@ const InvoicesMgmt: React.FC = () => {
                                         <td className="px-6 py-4">
                                             <button
                                                 type="button"
-                                                onClick={handleDownload}
+                                                onClick={() => handleDownload(invoiceRow.invoice_url)}
                                             >
                                                 <FontAwesomeIcon icon={faDownload} />
                                             </button>
