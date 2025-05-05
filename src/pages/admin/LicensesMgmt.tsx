@@ -112,6 +112,7 @@ const LicensesMgmt: React.FC = () => {
         try {
             setGenDoing(true);
             await generateLicense(email, mode);
+            await fetchData();
             toast.success("License generated successfully");
         } catch (err) {
             toast.error("License generation failed");
