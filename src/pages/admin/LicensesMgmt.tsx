@@ -44,7 +44,7 @@ const LicensesMgmt: React.FC = () => {
     });
 
     useEffect(() => {
-        setCurrentPage(1); // reset pagination when switching tabs
+        setCurrentPage(1);
         setData([]);
         fetchData();
     }, []);
