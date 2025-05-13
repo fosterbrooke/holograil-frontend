@@ -47,10 +47,13 @@ const OrderView: React.FC<LicenseEditProps> = ({ open, orderData, onClose, fetch
         try {
             setUpdateDoing(true);
 
+            const status_low = status.toLowerCase();
+
             const body = {
-                status: status.toLowerCase(),
-                track_num: trackNum
+                status: status_low,
+                track_num: status_low === 'pending' ?  '' : trackNum
             }
+
             await setOrderStatus(orderData._id, body);
             await fetchData();
             toast.success("Status updated successfully");
