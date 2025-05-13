@@ -111,22 +111,6 @@ const HeaderBar: React.FC = () => {
         </div>
       )}
 
-      {/* {pathname.startsWith("/accounts") &&
-        <div className="lg:hidden flex items-center ml-[55px]">
-          <img
-            src="/accounts/shopping_cart.png"
-            className="w-[25px] h-[25px] cursor-pointer hover:scale-105"
-            onClick={() => {
-              dispatch(hideHeader());
-              navigate('/shipping');
-            }}
-          />
-          <img
-            src="/accounts/alert.svg"
-            className="w-[20px] h-[20px] ml-[17px] mr-[40px] filter invert brightness-100"
-          />
-        </div>} */}
-
       <div className="lg:hidden text-white relative">
         <button
           className="text-[24px] font-semibold"

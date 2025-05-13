@@ -22,6 +22,11 @@ export const accountHeaderItems: HeaderItem[] = [
 ];
 
 export const settingsSubItems: HeaderItem[] = [
+  {
+    name: 'Notifications',
+    link: '/accounts/settings/notifications',
+    icon: 'invoice.svg',
+  },
   { name: 'Invoice', link: '/accounts/settings/invoice', icon: 'invoice.svg' },
   {
     name: 'User Management',

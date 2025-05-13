@@ -5,6 +5,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { RootState } from '../../../redux/store';
 import { setSelectedSettingsSubItem } from '../../../redux/userSlice';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 interface SettingsSubBarProps {
   className?: string;
@@ -53,7 +55,7 @@ const SettingsSubBar: React.FC<SettingsSubBarProps> = ({
                 <div className="">{item.name}</div>
               </div>
               <div className="">
-                {selectedSettingsSubItem === item.name ? '˅' : '>'}
+                <FontAwesomeIcon icon={selectedSettingsSubItem === item.name ? faChevronDown : faChevronRight} />
               </div>
             </div>
             {selectedSettingsSubItem === item.name && (
