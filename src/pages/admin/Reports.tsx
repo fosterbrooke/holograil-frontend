@@ -35,7 +35,7 @@ const Report: React.FC = () => {
 
   const fetchReportData = async () => {
     setLoading(true);
-    const url = new URL('http://localhost:8000/report/summary');
+    const url = new URL(`${import.meta.env.VITE_APP_BACKEND_URL}/report/summary`);
 
     if (period === 'custom' && fromDate && toDate) {
       url.searchParams.append('period', 'custom');
