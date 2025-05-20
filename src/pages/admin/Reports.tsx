@@ -14,102 +14,71 @@ import Spinner from '../../components/Spinner';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
-// Snapshot data interface
-interface SnapshotData {
-  total_users: number;
-  active_subscriptions: number;
-  total_income: number;
-  total_orders: number;
-  from_date?: string;
-  to_date?: string;
+interface TimeSeriesData {
+  date: string;
+  count?: number;
+  income?: number;
 }
 
-type Period = 'today' | 'yesterday' | 'last_7_days' | 'last_1_month' | 'custom';
+type Period = 'today' | 'yesterday' | 'last_7_days' | 'last_1_month';
 
 const Report: React.FC = () => {
-  const [period, setPeriod] = useState<Period>('last_1_month');
-  const [fromDate, setFromDate] = useState<string>('');
-  const [toDate, setToDate] = useState<string>('');
-  const [snapshot, setSnapshot] = useState<SnapshotData | null>(null);
+  const [period, setPeriod] = useState<Period>('last_7_days');
   const [loading, setLoading] = useState<boolean>(false);
 
-  const fetchReportData = async () => {
-    setLoading(true);
-    const url = new URL(`${import.meta.env.VITE_APP_BACKEND_URL}/report/summary`);
+  const [totalUsersData, setTotalUsersData] = useState<TimeSeriesData[]>([]);
+  const [activeSubsData, setActiveSubsData] = useState<TimeSeriesData[]>([]);
+  const [totalOrdersData, setTotalOrdersData] = useState<TimeSeriesData[]>([]);
+  const [totalIncomeData, setTotalIncomeData] = useState<TimeSeriesData[]>([]);
 
-    if (period === 'custom' && fromDate && toDate) {
-      url.searchParams.append('period', 'custom');
-      url.searchParams.append('from_date', fromDate);
-      url.searchParams.append('to_date', toDate);
-    } else {
-      url.searchParams.append('period', period);
-    }
-
+  const fetchTimeSeries = async (
+    endpoint: string,
+    setState: (data: TimeSeriesData[]) => void
+  ) => {
+    const url = new URL(`${import.meta.env.VITE_APP_BACKEND_URL}/report/summary/${endpoint}`);
+    url.searchParams.append('period', period);
     try {
       const response = await fetch(url.toString());
-      const data: SnapshotData = await response.json();
-      setSnapshot(data);
+      const data = await response.json();
+      setState(data);
     } catch (error) {
-      console.error('Failed to fetch report data:', error);
-    } finally {
-      setLoading(false);
+      console.error(`Failed to fetch ${endpoint}:`, error);
     }
   };
 
+  const fetchAllCharts = async () => {
+    setLoading(true);
+    await Promise.all([
+      fetchTimeSeries('total_users', setTotalUsersData),
+      fetchTimeSeries('active_subscriptions', setActiveSubsData),
+      fetchTimeSeries('total_orders', setTotalOrdersData),
+      fetchTimeSeries('total_income', setTotalIncomeData),
+    ]);
+    setLoading(false);
+  };
+
   useEffect(() => {
-    fetchReportData();
-  }, [fromDate, toDate, period]);
+    fetchAllCharts();
+  }, [period]);
 
   const handlePeriodChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setPeriod(event.target.value as Period);
   };
 
-  const handleDateChange = (event: React.ChangeEvent<HTMLInputElement>, type: 'from' | 'to') => {
-    const value = event.target.value;
-    if (type === 'from') setFromDate(value);
-    else setToDate(value);
-  };
-
-  const renderSnapshot = () => {
-    if (!snapshot) return null;
-
-    return (
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="p-4 bg-white shadow rounded flex flex-col items-center gap-y-2">
-          <span><b>Total Revenue</b></span>
-          <span className="font-bold text-xl text-red-500">${snapshot.total_income}</span>
-        </div>
-        <div className="p-4 bg-white shadow rounded flex flex-col items-center gap-y-2">
-          <span><b>Total Orders</b></span>
-          <span className="font-bold text-xl text-blue-500">{snapshot.total_orders}</span>
-        </div>
-        <div className="p-4 bg-white shadow rounded flex flex-col items-center gap-y-2">
-          <span><b>Active Subscriptions</b></span>
-          <span className="font-bold text-xl text-green-600">{snapshot.active_subscriptions}</span>
-        </div>
-        <div className="p-4 bg-white shadow rounded flex flex-col items-center gap-y-2">
-          <span><b>Total Users</b></span>
-          <span className="font-bold text-xl text-purple-600">{snapshot.total_users}</span>
-        </div>
-      </div>
-    );
-  };
-
-  const renderChart = () => {
-    if (!snapshot) return null;
-
-    const data = {
-      labels: ['Total Users', 'Active Subscriptions', 'Total Orders'],
+  const renderLineChart = (
+    title: string,
+    data: TimeSeriesData[],
+    key: 'count' | 'income',
+    color: string
+  ) => {
+    const chartData = {
+      labels: data.map((d) => new Date(d.date).getDate().toString()),
       datasets: [
         {
-          label: 'Summary Report',
-          data: [
-            snapshot.total_users,
-            snapshot.active_subscriptions,
-            snapshot.total_orders,
-          ],
-          borderColor: 'rgba(75,192,192,1)',
-          backgroundColor: 'rgba(75,192,192,0.2)',
+          label: title,
+          data: data.map((d) => key === 'count' ? d.count ?? 0 : d.income ?? 0),
+          borderColor: color,
+          backgroundColor: color.replace('1)', '0.2)'),
           tension: 0.3,
           fill: true,
         },
@@ -125,23 +94,40 @@ const Report: React.FC = () => {
         },
       },
       scales: {
-        y: {
+        x: {
+          type: 'category' as const,
+          title: {
+            display: true,
+            text: 'Day',
+          },
           ticks: {
-            beginAtZero: true,
+            autoSkip: true,
+            maxTicksLimit: 10,
+          },
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
             stepSize: 1,
+            callback: (value: number | string) => {
+              const num = typeof value === 'string' ? parseFloat(value) : value;
+              return Number.isInteger(num) ? num : '';
+            },
           },
         },
       },
     };
 
-    return <Line data={data} options={options} />;
+    return (
+      <div className="my-6 bg-white p-4 rounded-lg shadow">
+        <h2 className="text-lg font-semibold mb-2">{title}</h2>
+        <Line data={chartData} options={options} />
+      </div>
+    );
   };
 
   return (
-    <div className="container p-4">
-
-      {renderSnapshot()}
-
+    <div className="container mx-auto p-4">
       <div className="my-4 flex gap-4 items-center flex-wrap">
         <label className="font-medium">Period:</label>
         <select
@@ -153,39 +139,22 @@ const Report: React.FC = () => {
           <option value="yesterday">Yesterday</option>
           <option value="last_7_days">Last 7 Days</option>
           <option value="last_1_month">Last 1 Month</option>
-          <option value="custom">Custom</option>
         </select>
-
-        {period === 'custom' && (
-          <>
-            <label>From:</label>
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => handleDateChange(e, 'from')}
-              className="w-[160px] p-2 rounded border border-gray-300"
-            />
-            <label>To:</label>
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => handleDateChange(e, 'to')}
-              className="w-[160px] p-2 rounded border border-gray-300"
-            />
-          </>
-        )}
       </div>
 
-      <div className="mt-6">
-        {loading ? (
-          <div className="flex items-center gap-x-2 mt-4">
-            <Spinner />
-            <p>Loading...</p>
-          </div>
-        ) : (
-          renderChart()
-        )}
-      </div>
+      {loading ? (
+        <div className="flex items-center gap-x-2 mt-8">
+          <Spinner />
+          <p>Loading charts...</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {renderLineChart('Total Users', totalUsersData, 'count', 'rgba(54, 162, 235, 1)')}
+          {renderLineChart('Active Subscriptions', activeSubsData, 'count', 'rgba(75, 192, 75, 1)')}
+          {renderLineChart('Total Orders', totalOrdersData, 'count', 'rgba(255, 159, 64, 1)')}
+          {renderLineChart('Total Income', totalIncomeData, 'income', 'rgba(255, 99, 132, 1)')}
+        </div>
+      )}
     </div>
   );
 };
