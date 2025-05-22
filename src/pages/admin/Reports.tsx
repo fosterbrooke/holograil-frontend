@@ -20,11 +20,25 @@ interface TimeSeriesData {
   income?: number;
 }
 
+interface SummaryStats {
+  total_users: number;
+  total_subscriptions: number;
+  total_orders: number;
+  total_income: number;
+}
+
 type Period = 'today' | 'yesterday' | 'last_7_days' | 'last_1_month';
 
 const Report: React.FC = () => {
   const [period, setPeriod] = useState<Period>('last_7_days');
   const [loading, setLoading] = useState<boolean>(false);
+
+  const [summaryStats, setSummaryStats] = useState<SummaryStats>({
+    total_users: 0,
+    total_subscriptions: 0,
+    total_orders: 0,
+    total_income: 0,
+  });
 
   const [totalUsersData, setTotalUsersData] = useState<TimeSeriesData[]>([]);
   const [activeSubsData, setActiveSubsData] = useState<TimeSeriesData[]>([]);
@@ -56,6 +70,21 @@ const Report: React.FC = () => {
     ]);
     setLoading(false);
   };
+
+  const fetchSummaryStats = async () => {
+    try {
+      const url = new URL(`${import.meta.env.VITE_APP_BACKEND_URL}/report/summary/overview`);
+      const response = await fetch(url.toString());
+      const data = await response.json();
+      setSummaryStats(data);
+    } catch (error) {
+      console.error("Failed to fetch summary stats", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchSummaryStats();
+  }, []);
 
   useEffect(() => {
     fetchAllCharts();
@@ -96,10 +125,7 @@ const Report: React.FC = () => {
       scales: {
         x: {
           type: 'category' as const,
-          title: {
-            display: true,
-            text: 'Day',
-          },
+          title: { display: true, text: 'Day' },
           ticks: {
             autoSkip: true,
             maxTicksLimit: 10,
@@ -140,6 +166,26 @@ const Report: React.FC = () => {
           <option value="last_7_days">Last 7 Days</option>
           <option value="last_1_month">Last 1 Month</option>
         </select>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-white p-4 shadow rounded flex flex-col items-center">
+          <h3 className="text-sm font-medium text-gray-500">Total Users</h3>
+          <p className="text-xl font-bold text-blue-700">{summaryStats.total_users}</p>
+        </div>
+        <div className="bg-white p-4 shadow rounded flex flex-col items-center">
+          <h3 className="text-sm font-medium text-gray-500">Active Subscriptions</h3>
+          <p className="text-xl font-bold text-green-700">{summaryStats.total_subscriptions}</p>
+        </div>
+        <div className="bg-white p-4 shadow rounded flex flex-col items-center">
+          <h3 className="text-sm font-medium text-gray-500">Total Orders</h3>
+          <p className="text-xl font-bold text-yellow-700">{summaryStats.total_orders}</p>
+        </div>
+        <div className="bg-white p-4 shadow rounded flex flex-col items-center">
+          <h3 className="text-sm font-medium text-gray-500">Total Income</h3>
+          <p className="text-xl font-bold text-red-700">${summaryStats.total_income.toFixed(2)}</p>
+        </div>
       </div>
 
       {loading ? (
