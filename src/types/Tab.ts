@@ -1,5 +1,6 @@
 export enum AdminDashboardTabStatus {
     REPORT = 'REPORT',
+    ANALYTICS = 'ANALYTICS',
     USERS = 'USERS',
     LICENSES = 'LICENSES',
     INVOICES = 'INVOICES',
