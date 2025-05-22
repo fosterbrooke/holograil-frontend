@@ -11,7 +11,7 @@ import {
   Legend,
 } from 'chart.js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faClock, faList } from '@fortawesome/free-solid-svg-icons';
+import { faList } from '@fortawesome/free-solid-svg-icons';
 import Spinner from '../../components/Spinner';
 import { Pagination } from '../../components/accounts/overview/table/pagination';
 
