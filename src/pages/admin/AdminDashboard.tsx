@@ -7,9 +7,11 @@ import LicensesMgmt from './LicensesMgmt';
 import InvoicesMgmt from './InvoicesMgmt';
 import OrdersMgmt from './OrdersMgmt';
 import Report from './Reports';
+import AnalyticsMgmt from './AnalyticsMgmt';
 
 const AdminDashbardTabs: TabItem[] = [
   { label: 'Report', path: '/accounts/overview/report', value: AdminDashboardTabStatus.REPORT },
+  { label: 'Analytics', path: '/accounts/overview/analytics', value: AdminDashboardTabStatus.ANALYTICS },
   { label: 'Users', path: '/accounts/overview/users', value: AdminDashboardTabStatus.USERS },
   { label: 'Licenses', path: '/accounts/overview/licenses', value: AdminDashboardTabStatus.LICENSES },
   { label: 'Invoices', path: '/accounts/overview/invoices', value: AdminDashboardTabStatus.INVOICES },
@@ -31,6 +33,7 @@ const AdminDashboard: React.FC = () => {
       <Routes>
         <Route path="/" element={<Navigate to="/accounts/overview/report" replace/>} />
         <Route path="/report" element={<Report />} />
+        <Route path="/analytics" element={<AnalyticsMgmt />} />
         <Route path="/users" element={<UsersMgmt />} />
         <Route path="/licenses" element={<LicensesMgmt />} />
         <Route path="/invoices" element={<InvoicesMgmt />} />
